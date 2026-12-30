@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V20.2</title>
+<title>Зов Монолита — Кликер V20.3</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -92,7 +92,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V20.2</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V20.3</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -179,8 +179,8 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V20.2)</h2>
-    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V20.2.</p>
+    <h2>💾 Сохранение и перенос (V1–V20.3)</h2>
+    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V20.3.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
       <button class="btn-psi" onclick="exportSaveFile()">⬇ Выгрузить (.json)</button>
@@ -358,6 +358,7 @@ function handleFighterClick(e){
   if(neg){if(isFinite(state.psi-cpc))state.psi-=cpc;if(isFinite(state.cycleEarned-cpc))state.cycleEarned-=cpc}
   else safeAddPsi(cpc);
   state.totalClicks++;
+  try{dfBeep(700,.04,"triangle",.05);setTimeout(function(){dfBeep(420,.05,"triangle",.04)},35)}catch(e){}
   const el=document.createElement("div");el.className="float-text";
   el.textContent=(neg?"−":"+")+fmt(cpc);
   if(neg)el.style.color="#f87171";
@@ -578,7 +579,7 @@ function dfUpdateHud(){
   document.getElementById("df-hearts").innerHTML="❤️".repeat(Math.max(0,dfHearts))+"🖤".repeat(Math.max(0,3-dfHearts));
 }
 function dfBanner(txt){var b=document.getElementById("df-banner");if(!b)return;b.textContent=txt;b.style.opacity=1;dfBannerT=45;setTimeout(function(){if(dfBannerT<=1)b.style.opacity=0},1200)}
-function dfWaveStr(){return 1+(dfWave-1)*.18}
+function dfWaveStr(){return 1+Math.min(dfWave-1,8)*.12}
 function dfSpawnEnemy(){
   var boss=(dfWave>=3&&Math.random()<.06);
   var f=boss?DFBOSS:DFACT[Math.floor(Math.random()*DFACT.length)];
@@ -633,9 +634,9 @@ function dfTick(){
     dfBeep(440,.15,"square",.05);setTimeout(function(){dfBeep(660,.2,"square",.05)},150);
     var wb=dfPsiWave();dfRunPsi+=wb;state.defensePsiTotal=(state.defensePsiTotal||0)+wb;safeAddPsi(wb);dfFloat(dfPlayer.x,dfPlayer.y-30,"БОНУС ВОЛНЫ +ПСИ","#7ef7ff");dfUpdateHud();updateUI();
   }
-  var rate=Math.max(14,45-dfWave*3.5);
-  if(dfSpawnT>=rate){dfSpawnT=0;dfSpawnEnemy();if(dfWave>=2&&Math.random()<.4)dfSpawnEnemy()}
-  if(dfWave>=4&&Math.random()<.06)dfSpawnEnemy();
+  var rate=Math.max(24,44-dfWave*1.7);
+  if(dfSpawnT>=rate&&dfEnemies.length<12){dfSpawnT=0;dfSpawnEnemy();if(dfWave>=2&&Math.random()<.25)dfSpawnEnemy()}
+  if(dfWave>=4&&dfEnemies.length<12&&Math.random()<.004)dfSpawnEnemy();
   dfArtT++;if(dfArtT>=210){dfArtT=0;dfSpawnArtifact()}
   for(var i=dfEnemies.length-1;i>=0;i--){
     var e=dfEnemies[i],dx=dfPlayer.x-e.x,dy=dfPlayer.y-e.y,d=Math.hypot(dx,dy)||1;
