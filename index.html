@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V22.0</title>
+<title>Зов Монолита — Кликер V22.1</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -92,7 +92,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V22.0</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V22.1</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -181,8 +181,8 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V22.0)</h2>
-    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V22.0.</p>
+    <h2>💾 Сохранение и перенос (V1–V22.1)</h2>
+    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V22.1.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
       <button class="btn-psi" onclick="exportSaveFile()">⬇ Выгрузить (.json)</button>
@@ -218,18 +218,10 @@ const PRESTIGE_PERKS=[{id:"p1",name:"Зов Саркофага",desc:"+25% к о
 const ACHIEVEMENTS=[{id:"ach1",name:"Первый шёпот",desc:"1 клик по бойцу",check:s=>s.totalClicks>=1},{id:"ach2",name:"Рвение неофита",desc:"250 кликов",check:s=>s.totalClicks>=250},{id:"ach3",name:"Тысяча ударов",desc:"1 000 кликов",check:s=>s.totalClicks>=1000},{id:"ach4",name:"Первая тысяча Пси",desc:"1 000 Пси за цикл",check:s=>s.cycleEarned>=1000},{id:"ach5",name:"Порог Исполнителя",desc:"100 000 Пси за цикл",check:s=>s.cycleEarned>=100000},{id:"ach6",name:"Миллионер Зоны",desc:"1 000 000 Пси за цикл",check:s=>s.cycleEarned>=1000000},{id:"ach7",name:"Охотник за артефактами",desc:"10 уровней артефактов",check:s=>sumLevels(s.levels,ARTIFACTS)>=10},{id:"ach8",name:"Арсенал Монолита",desc:"15 единиц оружия",check:s=>sumLevels(s.levels,WEAPONS)>=15},{id:"ach9",name:"Непробиваемая броня",desc:"15 комплектов брони",check:s=>sumLevels(s.levels,ARMOR)>=15},{id:"ach10",name:"Перерождённый",desc:"1 перерождение",check:s=>s.rebirths>=1},{id:"ach11",name:"Повелитель Выжигателя",desc:"Построить Антенну Выжигателя",check:s=>s.antennaLevel>=1},{id:"ach12",name:"Вкус S.T.A.L.K.E.R. 2",desc:"Выпить Non Stop Limited Edition",check:s=>s.drankLimited===true},{id:"ach13",name:"Мем Зоны: «Слышь, Монолит, дай бутерброд!»",desc:"Секретное! Съесть легендарный Бутерброд Меченого прямо у Монолита",check:s=>s.ateSandwich===true},{id:"ach14",name:"Оборона Монолита",desc:"Отбить 50 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=50}];
 
 const SECRET_REGISTRY={
-  "6042708551":{label:"Сброс Пси-энергии (0 Пси)",action:s=>{s.psi=0;s.cycleEarned=0;activeBuffs=[];antennaPulseTimer=0}},
   "3355114477":{label:"🥪 Секретная еда: Бутерброд Меченого!",action:s=>{s.sandwichUnlocked=true;activateBuff("Бутерброд Меченого",10,60);s.ateSandwich=true}},
-  "5207461839":{label:"⏬ Пси-минус: изучения обнулены, Пси ушло в минус!",action:s=>{s.levels={};s.antennaLevel=0;s.antennaCooldown=0;s.psi=-1;s.cycleEarned=-1;s.psiNegative=true;activeBuffs=[];antennaPulseTimer=0}},
-  "9164823750":{label:"⏫ Пси-минус выключен (обычный режим)",action:s=>{s.psiNegative=false;if(s.psi<0)s.psi=0;if(s.cycleEarned<0)s.cycleEarned=0}},
-  "2953935209":{label:"🌟 Бескрайняя Пси-энергия!",action:s=>{s.psi=1e100;s.cycleEarned=Math.max(s.cycleEarned||0,1e100)}},
-  "7452996632":{label:"💎 +999 999 Осколков Монолита!",action:s=>{s.shards=(s.shards||0)+999999}},
-  "8125570309":{label:"⚡ Non Stop Limited Edition активирован!",action:s=>{s.drankLimited=true;activateBuff("Non Stop Limited Edition",7.5,90)}},
-  "6503958683":{label:"📡 Антенна Выжигателя усилена бесплатно!",action:s=>{s.antennaLevel=(s.antennaLevel||0)+1;s.antennaCooldown=0}},
-  "7770000001":{label:"💠 АБСОЛЮТ МОНОЛИТА: всё на максимум!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});activeBuffs=[];antennaPulseTimer=0}},
-  "7770000002":{label:"👑 ВЛАДЫКА ЗОНЫ: максимум всего, коллекций и союзов!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});activeBuffs=[];antennaPulseTimer=0}}
+  "7770000002":{label:"💫 УЛЬТРА-МЕГА-КОД: ВСЁ НА МАКСИМУМ!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.cycleEarned=Math.max(s.cycleEarned||0,1e150);s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;s.ateSandwich=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});try{activateBuff("Бутерброд Меченого",10,60)}catch(e){}try{activateBuff("Non Stop Limited Edition",7.5,90)}catch(e){}activeBuffs=activeBuffs.slice(-2);antennaPulseTimer=0}}
 };
-function codeSignature(str){return({PSIRESET:"6042708551",RESETPSI:"6042708551",RESETALL:"6042708551",SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",PSIMINUS:"5207461839",MINUSPSI:"5207461839",MONOLITHMINUS:"5207461839",PSIPLUS:"9164823750",PLUSPSI:"9164823750",MINUSOFF:"9164823750",MONOLITHGOD:"2953935209",GODPSI:"2953935209",SHARDS999:"7452996632",NONSTOP2:"8125570309",BRAINSCORCHER:"6503958683",MONOLITMAX:"7770000001",MONOLITBOG:"7770000002",BOGMAX:"7770000002"})[str]||null}
+function codeSignature(str){return({SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",ULTRAMEGA:"7770000002",MEGAULTRA:"7770000002",ULTRAMAX:"7770000002"})[str]||null}
 
 function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0}}
 let state=defaultState(),activeBuffs=[],antennaPulseTimer=0,currentTab="upgrades";
@@ -621,8 +613,8 @@ function closeModal(id){document.getElementById(id).style.display="none"}
 function showToast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
 const STORAGE_KEYS=["monolith_clicker_v15","monolith_clicker_v13","monolith_clicker_v12","monolith_clicker_v11","monolith_clicker_v10","monolith_clicker_v9","monolith_clicker_v8","monolith_clicker_v7","monolith_clicker_v6","monolith_clicker_v5","monolith_clicker_v4","monolith_clicker_v3","monolith_clicker_save","monolithClickerSave"];
-function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
-function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V22.0!")}break}}catch(e){}}}}
+function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.unlockedSecrets=state.unlockedSecrets.filter(l=>l.indexOf("Бутерброд Меченого")>=0);state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
+function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V22.1!")}break}}catch(e){}}}}
 function manualSave(){safeLS("s","monolith_clicker_v15",JSON.stringify(state));document.getElementById("save-status").textContent="Сохранено в "+new Date().toLocaleTimeString("ru-RU")}
 function exportSaveFile(){manualSave();const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="monolith_clicker_v15_save.json";a.click();URL.revokeObjectURL(u);showToast("Файл сохранения выгружен!")}
 function importSaveFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{if(migrateAndApply(JSON.parse(ev.target.result))){manualSave();checkAchievements();renderTab();updateUI();closeModal("save-modal");showToast("Сохранение загружено!")}}catch(err){showToast("❌ Ошибка файла!")}};r.readAsText(f)}
