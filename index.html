@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V20.1</title>
+<title>Зов Монолита — Кликер V20.2</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -92,7 +92,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V20.1</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V20.2</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -156,6 +156,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
       <button class="tab-btn" onclick="switchTab('calib',this)">🛠 Калибровка</button>
       <button class="tab-btn" onclick="switchTab('prestige',this)">💎 Перерождение</button>
       <button class="tab-btn" onclick="switchTab('achievements',this)">🏆 Достижения</button>
+      <button class="tab-btn" onclick="switchTab('leaderboard',this)">📊 Лидерборд</button>
       <button class="tab-btn" onclick="switchTab('cheats',this)">💻 Чит-коды</button>
     </div>
     <div id="tab-content"></div>
@@ -178,8 +179,8 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V20.1)</h2>
-    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V20.1.</p>
+    <h2>💾 Сохранение и перенос (V1–V20.2)</h2>
+    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V20.2.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
       <button class="btn-psi" onclick="exportSaveFile()">⬇ Выгрузить (.json)</button>
@@ -241,7 +242,7 @@ const SECRET_REGISTRY={
 };
 function codeSignature(str){return({MONOLITHGOD:"1946572830",SHARDS999:"1287236451",NONSTOP2:"1483051924",BRAINSCORCHER:"1739204815",MONOLITHMAX:"9900881122",FULLMAX:"9900881122",PSIRESET:"6042708551",RESETPSI:"6042708551",RESETALL:"6042708551",SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",PSIMINUS:"5207461839",MINUSPSI:"5207461839",MONOLITHMINUS:"5207461839",PSIPLUS:"9164823750",PLUSPSI:"9164823750",MINUSOFF:"9164823750"})[str]||null}
 
-function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false}}
+function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[]}}
 let state=defaultState(),activeBuffs=[],antennaPulseTimer=0,currentTab="upgrades";
 let calibPos=0,calibDir=1,calibZoneStart=38,calibZoneWidth=24,calibWeaponIdx=0;
 const CALIB_WEAPONS=["Гаусс-пушка «Изделие №62»","Винтарь-ВС Монолита","ФТ-200М с ПСО-1","АН-94 «Абакан»","РПГ-7у"];
@@ -455,6 +456,14 @@ function renderTab(){
     c.innerHTML=`<div class="stats-box" style="margin-bottom:10px"><div>Доступно при перерождении: <b id="pending-shards" style="color:#c084fc;font-size:1.1rem">+${fmt(p)} 💎</b> • Перерождений: <b>${state.rebirths||0}</b></div><div style="font-size:.8rem;color:var(--muted);margin:6px 0">Минимум 100 000 Пси за цикл (+15% к доходу за каждый осколок).</div><button id="rebirth-btn" class="btn-psi" onclick="doRebirth()" ${p<=0?'disabled':''}>✨ Переродиться</button></div><div class="items-list">`+PRESTIGE_PERKS.map(k=>{const l=state.perks[k.id]||0,cost=getItemCost(k,l);return`<div class="card"><div><div class="card-header"><span class="card-title">${k.name}</span><span class="card-lvl">Ур. ${l}</span></div><div class="card-desc">${k.desc}</div></div><div class="card-footer"><span class="price" style="color:#c084fc">${fmt(cost)} 💎</span><button class="btn-psi" onclick="buyPerk('${k.id}')" ${state.shards<cost?'disabled':''}>Улучшить</button></div></div>`}).join("")+'</div>';
     return;
   }
+  if(currentTab==="leaderboard"){
+    const r=state.records||{};
+    const rows=[["🛡","Лучший бой обороны",fmt(dfBest)+" очков"],["⚡","Рекорд Пси-энергии",fmt(r.maxPsi||0)+" Пси"],["📈","Рекорд за цикл",fmt(r.maxCycle||0)+" Пси"],["👆","Самый сильный клик",fmt(r.maxCpc||0)+" Пси за клик"],["⏱","Рекорд дохода в секунду",fmt(r.maxCps||0)+" Пси/сек"]];
+    const medals=["🥇","🥈","🥉"];
+    const top=(state.defenseRuns&&state.defenseRuns.length)?state.defenseRuns.map((run,i)=>`<div class="card ${i===0?'unlocked':''}"><div><div class="card-header"><span class="card-title">${i<3?medals[i]:(i+1)+'. '} ${fmt(run.s)} очков</span><span class="card-lvl">волна ${run.w||1}</span></div><div class="card-desc">${new Date(run.t).toLocaleDateString("ru-RU")} • ${i===0?"личный рекорд!":i===1?"почти рекорд!":i===2?"третий результат":"в топ-5"}</div></div></div>`).join(""):`<div style="font-size:.8rem;color:#64748b">Пока пусто. Сыграй во вкладке «🛡 Оборона» — лучшие бои появятся здесь!</div>`;
+    c.innerHTML=`<div class="det-box" style="border-color:#e8b13a"><h3 style="color:#e8b13a">📊 ЛИДЕРБОРД МОНОЛИТА</h3><p style="font-size:.82rem;color:var(--muted)">Личные рекорды игрока — обновляются сами, сохраняются вместе с прогрессом!</p><div class="items-list">${rows.map(x=>`<div class="card"><div><div class="card-header"><span class="card-title">${x[0]} ${x[1]}</span></div><div class="card-desc"><b style="color:var(--success)">${x[2]}</b></div></div></div>`).join("")}</div><h3 style="color:#7ef7ff;font-size:1rem;margin-top:14px">🏆 ТОП-5 БОЁВ ОБОРОНЫ</h3><div class="items-list">${top}</div></div>`;
+    return;
+  }
   if(currentTab==="achievements"){
     c.innerHTML='<div class="items-list">'+ACHIEVEMENTS.map(a=>{const d=!!state.achievements[a.id];return`<div class="card ${d?'unlocked':''}"><div><div class="card-header"><span class="card-title">${d?'✅':'🔒'} ${a.name}</span><span class="card-lvl">+5% Пси</span></div><div class="card-desc">${a.desc}</div></div></div>`}).join("")+'</div>';
     return;
@@ -481,8 +490,9 @@ function refreshButtonsState(){
   }
 }
 
+function updateLB(){if(!state.records)state.records={maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0};const r=state.records,{cpc,cps}=getStats();r.maxPsi=Math.max(r.maxPsi||0,isFinite(state.psi)?state.psi:0);r.maxCpc=Math.max(r.maxCpc||0,isFinite(cpc)?cpc:0);r.maxCps=Math.max(r.maxCps||0,isFinite(cps)?cps:0);r.maxCycle=Math.max(r.maxCycle||0,isFinite(state.cycleEarned)?state.cycleEarned:0)}
 function updateUI(){
-  const{cpc,cps,globalMult}=getStats();
+  const{cpc,cps,globalMult}=getStats();updateLB();
   document.getElementById("psi-display").textContent=fmt(state.psi);
   document.getElementById("psi-display").style.color=state.psi<0?"#f87171":"";
   document.getElementById("cpc-display").textContent=(state.psiNegative?"−":"")+fmt(cpc);
@@ -601,7 +611,7 @@ function dfTap(ev){
 }
 function dfGameOver(){
   dfRun=false;dfHearts=Math.max(0,dfHearts);dfBeep(110,.4,"sawtooth",.08);
-  if(dfScore>dfBest){dfBest=dfScore;safeLS("s","monolith_defense_best",dfBest)}
+  if(dfScore>dfBest){dfBest=dfScore;safeLS("s","monolith_defense_best",dfBest)}state.defenseRuns=state.defenseRuns||[];state.defenseRuns.push({s:dfScore,w:dfWave,t:Date.now()});state.defenseRuns.sort(function(a,b){return b.s-a.s});state.defenseRuns=state.defenseRuns.slice(0,5)
   var o=document.getElementById("df-over"),m=document.getElementById("df-menu");
   if(o){document.getElementById("df-fscore").textContent=dfScore;document.getElementById("df-fbest").textContent=dfBest;document.getElementById("df-fpsi").textContent=fmt(Math.round(dfRunPsi));o.style.display="flex"}
   if(m)m.style.display="none";
