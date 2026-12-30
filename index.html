@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V28.1</title>
+<title>Зов Монолита — Кликер V30.4</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -98,7 +98,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V28.1</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V30.4</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -162,6 +162,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
       <button class="tab-btn" onclick="switchTab('collections',this)">🎴 Коллекции</button><button class="tab-btn" onclick="switchTab('cards',this)">🃏 Карты</button>
       <button class="tab-btn" onclick="switchTab('alliances',this)">🤝 Союзы</button>
       <button class="tab-btn" onclick="switchTab('calib',this)">🛠 Калибровка</button>
+      <button class="tab-btn" onclick="switchTab('fishing',this)">🎣 Рыбалка</button>
       <button class="tab-btn" onclick="switchTab('prestige',this)">💎 Перерождение</button>
       <button class="tab-btn" onclick="switchTab('achievements',this)">🏆 Достижения</button>
       <button class="tab-btn" onclick="switchTab('leaderboard',this)">📊 Лидерборд</button>
@@ -181,14 +182,15 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
       <li><b>Калибровка оружия:</b> Поймайте зелёную зону во вкладке «🛠 Калибровка», чтобы сразу получить <b>+2 500 Пси-энергии</b>.</li>
       <li><b>Рейд в X-16:</b> Во вкладке «🧪 Рейд X-16» пробивай 9 комнат мутантов и бей Контролёра. Жми «АТАКА» быстро — враги бьют в ответ каждые пару секунд. Побеждай — получай Пси, осколки и вещи для коллекций!</li>
       <li><b>Осколки Монолита:</b> Накопите минимум <b>100 000 Пси</b> за цикл и переродитесь во вкладке «💎 Перерождение» (+15% к доходу за осколок).</li>
-    <li><b>⌨ Клавиатура:</b> Пробел или Enter — клик по бойцу Монолита; клавиши 1–9 и 0 — первые 10 вкладок; клавиши Q, E, R, T, Y, U, I — вкладки с 11-й по 17-ю; клавиши [ и ] — предыдущая/следующая вкладка. В детекторе стрелки и WASD работают как раньше.</li></ul>
+    <li><b>⌨ Клавиатура:</b> Пробел или Enter — клик по бойцу Монолита; клавиши 1–9 и 0 — первые 10 вкладок; клавиши Q, E, R, T, Y, U, I, O — вкладки с 11-й по 18-ю; клавиши [ и ] — предыдущая/следующая вкладка. В детекторе стрелки и WASD работают как раньше.
+</ul>
     <button class="btn-primary" onclick="closeModal('help-modal')">Понятно</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V28.1)</h2>
+    <h2>💾 Сохранение и перенос (V1–V30.4)</h2>
     <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V26.2.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
@@ -210,8 +212,8 @@ const RANKS=[{name:"Неофит Монолита",req:0},{name:"Послушн�
 const MAX_ITEM_LVL=500;
 UPGRADES=[{id:"u1",name:"Молитва у алтаря",desc:"+1 к силе клика",baseCost:15,mult:1.15,cpc:1,cps:0},{id:"u2",name:"Пси-ретранслятор",desc:"+2 Пси/сек",baseCost:50,mult:1.16,cpc:0,cps:2},{id:"u3",name:"Концентрация фанатика",desc:"+6 к силе клика",baseCost:220,mult:1.17,cpc:6,cps:0},{id:"u4",name:"Полевой пси-маяк",desc:"+18 Пси/сек",baseCost:750,mult:1.18,cpc:0,cps:18},{id:"u5",name:"Резонанс Саркофага",desc:"+35 клик и +65 Пси/сек",baseCost:3200,mult:1.19,cpc:35,cps:65},{id:"u6",name:"Обелиск Зоны",desc:"+420 Пси/сек",baseCost:18000,mult:1.2,cpc:0,cps:420}];
 const ARTIFACTS=[{id:"a1",name:"Медуза",desc:"+10% к общему множителю",baseCost:400,mult:1.45,bonus:.1},{id:"a2",name:"Каменный цветок",desc:"+18% к общему множителю",baseCost:2500,mult:1.5,bonus:.18},{id:"a3",name:"Вспышка",desc:"+30% к общему множителю",baseCost:14000,mult:1.55,bonus:.3},{id:"a4",name:"Лунный свет",desc:"+50% к общему множителю",baseCost:75000,mult:1.6,bonus:.5},{id:"a5",name:"Душа",desc:"+80% к общему множителю",baseCost:400000,mult:1.65,bonus:.8},{id:"a6",name:"Золотая рыбка",desc:"+130% к общему множителю",baseCost:2200000,mult:1.7,bonus:1.3},{id:"a7",name:"Компас",desc:"+220% к общему множителю",baseCost:15000000,mult:1.75,bonus:2.2},{id:"a8",name:"Сердце Оазиса",desc:"+400% к общему множителю",baseCost:120000000,mult:1.8,bonus:4}];
-const WEAPONS=[{id:"w1",name:"АКС-74У",desc:"+4 к силе клика",baseCost:120,mult:1.25,cpc:4},{id:"w2",name:"АН-94 «Абакан»",desc:"+16 к силе клика",baseCost:850,mult:1.28,cpc:16},{id:"w3",name:"ТРс-301",desc:"+60 к силе клика",baseCost:4500,mult:1.3,cpc:60},{id:"w4",name:"Винтарь-ВС",desc:"+240 к силе клика",baseCost:24000,mult:1.32,cpc:240},{id:"w5",name:"ФТ-200М",desc:"+950 к силе клика",baseCost:130000,mult:1.35,cpc:950},{id:"w6",name:"РПГ-7у",desc:"+4 200 к силе клика",baseCost:750000,mult:1.38,cpc:4200},{id:"w7",name:"Гаусс-пушка",desc:"+22 000 к силе клика",baseCost:5000000,mult:1.42,cpc:22000}];
-const ARMOR=[{id:"r1",name:"Комбинезон Монолита",desc:"+8 Пси/сек",baseCost:200,mult:1.25,cps:8},{id:"r2",name:"Бронекостюм «Берилл-5М»",desc:"+35 Пси/сек",baseCost:1400,mult:1.28,cps:35},{id:"r3",name:"Комбинезон «СЕВА»",desc:"+150 Пси/сек",baseCost:8200,mult:1.3,cps:150},{id:"r4",name:"Бронекостюм «Булат»",desc:"+680 Пси/сек",baseCost:48000,mult:1.32,cps:680},{id:"r5",name:"Научный скафандр Монолита",desc:"+3 100 Пси/сек",baseCost:290000,mult:1.35,cps:3100},{id:"r6",name:"Экзоскелет Монолита",desc:"+16 500 Пси/сек",baseCost:1900000,mult:1.4,cps:16500}];
+const WEAPONS=[{id:"w1",name:"АКС-74У",desc:"+4 к силе клика · ⚔ урон ×1.5",baseCost:120,mult:1.25,cpc:4,dmg:1.5},{id:"w2",name:"АН-94 «Абакан»",desc:"+16 к силе клика · ⚔ урон ×2",baseCost:850,mult:1.28,cpc:16,dmg:2},{id:"w3",name:"ТРс-301",desc:"+60 к силе клика · ⚔ урон ×3",baseCost:4500,mult:1.3,cpc:60,dmg:3},{id:"w4",name:"Винтарь-ВС",desc:"+240 к силе клика · ⚔ урон ×4.5",baseCost:24000,mult:1.32,cpc:240,dmg:4.5},{id:"w5",name:"ФТ-200М",desc:"+950 к силе клика · ⚔ урон ×6",baseCost:130000,mult:1.35,cpc:950,dmg:6},{id:"w6",name:"РПГ-7у",desc:"+4 200 к силе клика · ⚔ урон ×9",baseCost:750000,mult:1.38,cpc:4200,dmg:9},{id:"w7",name:"Гаусс-пушка",desc:"+22 000 к силе клика · ⚔ урон ×14",baseCost:5000000,mult:1.42,cpc:22000,dmg:14}];
+const ARMOR=[{id:"r1",name:"Комбинезон Монолита",desc:"+8 Пси/сек · 🛡 блок 10%",baseCost:200,mult:1.25,cps:8,prot:0.10},{id:"r2",name:"Бронекостюм «Берилл-5М»",desc:"+35 Пси/сек · 🛡 блок 20%",baseCost:1400,mult:1.28,cps:35,prot:0.20},{id:"r3",name:"Комбинезон «СЕВА»",desc:"+150 Пси/сек · 🛡 блок 30%",baseCost:8200,mult:1.3,cps:150,prot:0.30},{id:"r4",name:"Бронекостюм «Булат»",desc:"+680 Пси/сек · 🛡 блок 40%",baseCost:48000,mult:1.32,cps:680,prot:0.40},{id:"r5",name:"Научный скафандр Монолита",desc:"+3 100 Пси/сек · 🛡 блок 50%",baseCost:290000,mult:1.35,cps:3100,prot:0.50},{id:"r6",name:"Экзоскелет Монолита",desc:"+16 500 Пси/сек · 🛡 блок 60%",baseCost:1900000,mult:1.4,cps:16500,prot:0.60}];
 const FOOD=[
   {id:"f8",name:"🥪 Бутерброд Меченого (СЕКРЕТ)",desc:"Легендарный деликатес из мемов Зоны! Меченый одолжил его прямо у Монолита. x10 ко всей Пси-энергии на 60 сек",cost:777,mult:10,duration:60,secret:true,limited:true},
   {id:"f7",name:"⚡ Non Stop Limited Edition (S.T.A.L.K.E.R. 2)",desc:"Лимитированная серия из Зоны! x7.5 ко всей Пси-энергии на 90 сек",cost:1500000,mult:7.5,duration:90,limited:true},
@@ -223,7 +225,7 @@ const FOOD=[
   {id:"f6",name:"Пси-блокада",desc:"x4.5 к доходу на 50 сек",cost:350000,mult:4.5,duration:50}
 ];
 const PRESTIGE_PERKS=[{id:"p1",name:"Зов Саркофага",desc:"+25% к общему множителю за уровень",baseCost:1,mult:1.6},{id:"p2",name:"Память крови",desc:"+40% к силе клика за уровень",baseCost:1,mult:1.6},{id:"p3",name:"Благословение Исполнителя",desc:"+40% к автодобыче за уровень",baseCost:1,mult:1.6},{id:"p4",name:"Наследие фанатика",desc:"+5 000 стартовой Пси-энергии после перерождения",baseCost:2,mult:1.8},{id:"p5",name:"Аномальный резонанс",desc:"+25% к получению Осколков Монолита",baseCost:3,mult:2}];
-const ACHIEVEMENTS=[{id:"ach1",name:"Первый шёпот",desc:"1 клик по бойцу",check:s=>s.totalClicks>=1},{id:"ach2",name:"Рвение неофита",desc:"250 кликов",check:s=>s.totalClicks>=250},{id:"ach3",name:"Тысяча ударов",desc:"1 000 кликов",check:s=>s.totalClicks>=1000},{id:"ach4",name:"Первая тысяча Пси",desc:"1 000 Пси за цикл",check:s=>s.cycleEarned>=1000},{id:"ach5",name:"Порог Исполнителя",desc:"100 000 Пси за цикл",check:s=>s.cycleEarned>=100000},{id:"ach6",name:"Миллионер Зоны",desc:"1 000 000 Пси за цикл",check:s=>s.cycleEarned>=1000000},{id:"ach7",name:"Охотник за артефактами",desc:"10 уровней артефактов",check:s=>sumLevels(s.levels,ARTIFACTS)>=10},{id:"ach8",name:"Арсенал Монолита",desc:"15 единиц оружия",check:s=>sumLevels(s.levels,WEAPONS)>=15},{id:"ach9",name:"Непробиваемая броня",desc:"15 комплектов брони",check:s=>sumLevels(s.levels,ARMOR)>=15},{id:"ach10",name:"Перерождённый",desc:"1 перерождение",check:s=>s.rebirths>=1},{id:"ach11",name:"Повелитель Выжигателя",desc:"Построить Антенну Выжигателя",check:s=>s.antennaLevel>=1},{id:"ach12",name:"Вкус S.T.A.L.K.E.R. 2",desc:"Выпить Non Stop Limited Edition",check:s=>s.drankLimited===true},{id:"ach13",name:"Мем Зоны: «Слышь, Монолит, дай бутерброд!»",desc:"Секретное! Съесть легендарный Бутерброд Меченого прямо у Монолита",check:s=>s.ateSandwich===true},{id:"ach14",name:"Оборона Монолита",desc:"Отбить 50 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=50}];
+const ACHIEVEMENTS=[{id:"ach1",name:"Первый шёпот",desc:"1 клик по бойцу",check:s=>s.totalClicks>=1},{id:"ach2",name:"Рвение неофита",desc:"250 кликов",check:s=>s.totalClicks>=250},{id:"ach3",name:"Тысяча ударов",desc:"1 000 кликов",check:s=>s.totalClicks>=1000},{id:"ach4",name:"Первая тысяча Пси",desc:"1 000 Пси за цикл",check:s=>s.cycleEarned>=1000},{id:"ach5",name:"Порог Исполнителя",desc:"100 000 Пси за цикл",check:s=>s.cycleEarned>=100000},{id:"ach6",name:"Миллионер Зоны",desc:"1 000 000 Пси за цикл",check:s=>s.cycleEarned>=1000000},{id:"ach7",name:"Охотник за артефактами",desc:"10 уровней артефактов",check:s=>sumLevels(s.levels,ARTIFACTS)>=10},{id:"ach8",name:"Арсенал Монолита",desc:"15 единиц оружия",check:s=>sumLevels(s.levels,WEAPONS)>=15},{id:"ach9",name:"Непробиваемая броня",desc:"15 комплектов брони",check:s=>sumLevels(s.levels,ARMOR)>=15},{id:"ach10",name:"Перерождённый",desc:"1 перерождение",check:s=>s.rebirths>=1},{id:"ach11",name:"Повелитель Выжигателя",desc:"Построить Антенну Выжигателя",check:s=>s.antennaLevel>=1},{id:"ach12",name:"Вкус S.T.A.L.K.E.R. 2",desc:"Выпить Non Stop Limited Edition",check:s=>s.drankLimited===true},{id:"ach13",name:"Мем Зоны: «Слышь, Монолит, дай бутерброд!»",desc:"Секретное! Съесть легендарный Бутерброд Меченого прямо у Монолита",check:s=>s.ateSandwich===true},{id:"ach14",name:"Оборона Монолита",desc:"Отбить 50 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=50},{id:"ach15",name:"Страж Монолита",desc:"Отбить 500 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=500},{id:"ach16",name:"Первая сталь",desc:"Дожить до 5-й волны в обороне Монолита",check:s=>(s.defenseRuns||[]).some(r=>(r.w||0)>=5)},{id:"ach17",name:"Несокрушимый страж",desc:"Дожить до 10-й волны в обороне Монолита",check:s=>(s.defenseRuns||[]).some(r=>(r.w||0)>=10)},{id:"ach18",name:"Герой обороны",desc:"Набрать 5 000 очков за один забег обороны",check:s=>(s.defenseRuns||[]).some(r=>(r.s||0)>=5000)},{id:"ach19",name:"Спелеолог X-16",desc:"Впервые пройти рейд в лабораторию X-16",check:s=>(s.raidDepth||0)>=1},{id:"ach20",name:"Хозяин лаборатории",desc:"Пройти рейд X-16 с глубиной 3",check:s=>(s.raidDepth||0)>=3},{id:"ach21",name:"Дуэлянт",desc:"Выиграть первую дуэль карт",check:s=>(s.cardWins||0)>=1},{id:"ach22",name:"Король колоды",desc:"Выиграть 10 дуэлей карт",check:s=>(s.cardWins||0)>=10},{id:"ach23",name:"Золотые руки",desc:"Успешно откалибровать оружие 10 раз",check:s=>(s.repairsDone||0)>=10},{id:"ach24",name:"Слухач Зоны",desc:"Найти 10 артефактов сканером «Велес»",check:s=>(s.artifactsScanned||0)>=10},{id:"ach25",name:"Собиратель хлама",desc:"Собрать 10 предметов коллекции",check:s=>Object.keys(s.collections||{}).length>=10},{id:"ach26",name:"Верный союзник",desc:"Поднять союз с любой группировкой до 5-го уровня",check:s=>Object.values(s.alliances||{}).some(v=>v>=5)},{id:"ach27",name:"Кладоискатель",desc:"Накопить 1 000 Осколков Монолита",check:s=>(s.shards||0)>=1000},{id:"ach28",name:"Миллион на руках",desc:"Рекорд 1 000 000 Пси на руках",check:s=>(s.records&&s.records.maxPsi||0)>=1000000},{id:"ach29",name:"Рыбак Зоны",desc:"Поймать 10 рыб на рыбалке",check:s=>(s.fishCaught||0)>=10}];
 
 const SECRET_REGISTRY={
   "3355114477":{label:"🥪 Секретная еда: Бутерброд Меченого!",action:s=>{s.sandwichUnlocked=true;activateBuff("Бутерброд Меченого",10,60);s.ateSandwich=true;s.sandwichUntil=Date.now()+600000;refreshFighterLook()}},
@@ -231,7 +233,7 @@ const SECRET_REGISTRY={
 };
 function codeSignature(str){return({SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",ULTRAMEGA:"7770000002",MEGAULTRA:"7770000002",ULTRAMAX:"7770000002"})[str]||null}
 
-function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,sandwichUntil:0,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0,raidDepth:0,raidRuns:0,cards:{},cardMults:{},cardDeck:[],equippedMults:[],cardWins:0,currentLocation:"base"}}
+function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,sandwichUntil:0,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0,raidDepth:0,raidRuns:0,cards:{},cardMults:{},cardDeck:[],equippedMults:[],cardWins:0,currentLocation:"base",fishCaught:0,fishBest:0}}
 let state=defaultState(),activeBuffs=[],antennaPulseTimer=0,currentTab="upgrades";
 let calibPos=0,calibDir=1,calibZoneStart=38,calibZoneWidth=24,calibWeaponIdx=0;
 const CALIB_WEAPONS=["Гаусс-пушка «Изделие №62»","Винтарь-ВС Монолита","ФТ-200М с ПСО-1","АН-94 «Абакан»","РПГ-7у"];
@@ -510,6 +512,8 @@ const RAID_ENEMIES=[{n:"Зомбированный",e:"🧟"},{n:"Снорк",e:
 const RAID_BOSS={n:"Контролёр X-16",e:"👁️"};
 function raidLogMsg(m){if(raid){raid.log.unshift(m);if(raid.log.length>6)raid.log.pop()}const el=document.getElementById("raid-log");if(el)el.innerHTML=(raid?raid.log:[]).map(s=>"<div>"+s+"</div>").join("")}
 function playerMaxHP(){const al=ARMOR.reduce((s,a)=>s+(state.levels[a.id]||0),0);return 100+Math.min(400,al*2)}
+function armorProt(){let best=0,bn="";ARMOR.forEach(a=>{if((state.levels[a.id]||0)>0&&a.prot>best){best=a.prot;bn=a.name}});return{p:best,n:bn}}
+function bestWeapon(){let best=0,bn="";WEAPONS.forEach(w=>{if((state.levels[w.id]||0)>0&&w.dmg>best){best=w.dmg;bn=w.name}});return{d:best,n:bn}}
 function raidEntryCost(){const{cpc,cps}=getStats();return Math.max(2000,Math.floor(cpc*5+cps*3))*(1+(state.raidDepth||0))}
 function raidReady(){return !state.raidCd||Date.now()>=state.raidCd}
 function raidCdLeft(){return state.raidCd?Math.max(0,Math.ceil((state.raidCd-Date.now())/1000)):0}
@@ -538,15 +542,18 @@ function spawnRoom(){
 function raidTick(){if(!raid)return;raid.eAcc+=0.1;if(raid.eAcc>=(raid.boss?1.9:2.6)){raid.eAcc=0;raidEnemyHit()}}
 function raidEnemyHit(){
   if(!raid)return;
-  const dmg=raid.maxhp/(6+Math.min(10,state.raidDepth||0))*(raid.boss?1.6:1);
+  const ap=armorProt();
+  const base=raid.maxhp/(6+Math.min(10,state.raidDepth||0))*(raid.boss?1.6:1);
+  const dmg=base*(1-ap.p);
   raid.hp-=dmg;
-  raidLogMsg(raid.enemy.e+" "+raid.enemy.n+" бьёт тебя: −"+Math.ceil(dmg)+" HP");
+  const apTag=ap.p>0?" (🛡 "+ap.n+": −"+Math.round(ap.p*100)+"%)":"";
+  raidLogMsg(raid.enemy.e+" "+raid.enemy.n+" бьёт тебя: −"+Math.ceil(dmg)+" HP"+apTag);
   if(raid.hp<=0)endRaid(false);else updateRaidUI();
 }
 function raidAttack(){
   if(!raid)return;
   const{cpc}=getStats();
-  const dmg=cpc*(0.85+Math.random()*0.3);
+  const _bw=bestWeapon();const dmg=cpc*(0.85+Math.random()*0.3)*_bw.d;
   raid.ehp-=dmg;
   if(raid.ehp<=0)clearRoom();else updateRaidUI();
 }
@@ -595,10 +602,10 @@ function renderRaidTab(){
   const c=document.getElementById("tab-content");
   const cost=raidEntryCost();
   let h=`<div class="det-box"><h3 style="color:#a78bfa">🧪 РЕЙД В ЛАБОРАТОРИЮ X-16</h3>
-  <p style="font-size:.82rem;color:var(--muted)">Секретная лаборатория полна мутантов. Пробей 9 комнат и выйди на Контролёра X-16! Враги атакуют сами, если медлить. Жми «АТАКА» и не подпускай их близко.</p>
+  <p style="font-size:.82rem;color:var(--muted)">Секретная лаборатория полна мутантов. Пробей 9 комнат и выйди на Контролёра X-16! Враги атакуют сами, если медлить. Жми «АТАКА» и не подпускай их близко. Купленная броня защищает: удар врага ослабляется — чем дороже броня, тем сильнее 🛡 защита. А оружие бьёт сильнее, чем оно дороже: 🔫 урон атаки умножается — до ×14 с Гаусс-пушкой.</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-bottom:10px">
     <span>🏋 Глубина: <b style="color:#a78bfa">${state.raidDepth||0}</b></span>
-    <span>🚪 Рейдов: <b style="color:#38bdf8">${state.raidRuns||0}</b></span>
+    <span>🚪 Рейдов: <b style="color:#38bdf8">${state.raidRuns||0}</b></span><span>🔫 Оружие: <b style="color:#ffd166">${(function(){const bw=bestWeapon();return bw.d>0?bw.name+" ×"+(Math.round(bw.d*10)/10):"—"})()}</b></span>
   </div>`;
   if(raid){
     h+=`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(167,139,250,.06)">
@@ -637,6 +644,7 @@ function switchTab(tab,btn){currentTab=tab;document.querySelectorAll(".tab-btn")
 function renderTab(){
   const c=document.getElementById("tab-content");
   if(currentTab==="raid")return renderRaidTab();
+  if(currentTab==="fishing")return renderFishingTab();
   if(currentTab==="cards")return renderCardsTab();
   if(currentTab==="pda")return renderPdaTab();
   if(currentTab==="upgrades")return renderList(c,UPGRADES,"UPGRADES");
@@ -683,7 +691,7 @@ function renderTab(){
     return;
   }
   if(currentTab==="defense"){
-    c.innerHTML=`<div class="det-box"><h3 style="color:#e8b13a">🛡 ОБОРОНА МОНОЛИТА</h3><p style="font-size:.82rem;color:var(--muted)">Враги идут к бойцу со всех сторон — тапай по ним, и монолитовец отстреливает их трассерами! За каждого врага капает Пси-энергия, за артефакт — жирный бонус. Кто прорвался — отнимает ❤️ (всего 3). Волны каждые 20 секунд, враги крепче.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.84rem;font-weight:700"><span style="color:var(--gold)">⚡ <span id="df-score">0</span></span><span style="color:#7ef7ff">🏆 <span id="df-best">0</span></span><span id="df-hearts">❤️❤️❤️</span><span style="color:var(--muted)">Волна <span id="df-wave">1</span></span></div><div style="position:relative;max-width:380px;margin:0 auto"><canvas id="df-canvas" width="360" height="300" onclick="dfTap(event)" style="width:100%;display:block;border:1px solid #334155;border-radius:10px;background:#141a10;cursor:crosshair"></canvas><div id="df-banner" style="position:absolute;top:34%;left:0;right:0;text-align:center;color:#ffd98a;font-size:18px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none">ЗАЩИЩАЙ МОНОЛИТ!</div><div id="df-menu" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,10,6,.72);border-radius:10px;padding:10px"><div style="color:#e8f5c8;font-weight:700;text-align:center">🛡 ОБОРОНА МОНОЛИТА<br><span style="font-size:.78rem;font-weight:400;color:#b8cf8e">Отбивай Долг, Свободу, бандитов,<br>военных, ренегатов и наёмников!</span></div><button class="btn-primary" onclick="dfStart()">▶ В БОЙ</button></div><div id="df-over" style="position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,6,4,.8);border-radius:10px;padding:10px"><div style="color:#ff8a7a;font-weight:700;font-size:1.05rem">☠️ МОНОЛИТ ПАЛ</div><div style="font-size:.84rem;color:#e8e0c8;text-align:center">Очки: <b id="df-fscore">0</b><br>Рекорд: <b id="df-fbest">0</b><br>Пси за бой: <b id="df-fpsi" style="color:var(--success)">0</b></div><button class="btn-primary" onclick="dfStart()">🔄 ЕЩЁ РАЗ</button></div></div><div style="font-size:.8rem;color:var(--muted)">Отбито врагов всего: <b style="color:var(--success)">${state.defenseKills||0}</b> • Пси заработано в обороне: <b style="color:var(--success)">${fmt(state.defensePsiTotal||0)}</b></div></div>`;
+    c.innerHTML=`<div class="det-box"><h3 style="color:#e8b13a">🛡 ОБОРОНА МОНОЛИТА</h3><p style="font-size:.82rem;color:var(--muted)">Враги идут к бойцу со всех сторон — тапай по ним, и монолитовец отстреливает их трассерами! За каждого врага капает Пси-энергия, за артефакт — жирный бонус. Кто прорвался — отнимает ❤️ (всего 3), но броня даёт шанс 🛡 БЛОК: удар не считается, а по броне расходуется искра-щит. Чем дороже броня, тем выше шанс блока. Оружие бьёт тем сильнее, чем оно дороже: 🔫 выстрел наносит урон ×1.5…×14 (с Гаусс-пушкой). Волны каждые 20 секунд, враги крепче.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.84rem;font-weight:700"><span style="color:var(--gold)">⚡ <span id="df-score">0</span></span><span style="color:#7ef7ff">🏆 <span id="df-best">0</span></span><span id="df-hearts">❤️❤️❤️</span><span id="df-prot" style="color:#7ef7ff">🛡 —</span><span id="df-wpn" style="color:#ffd166">🔫 —</span><span style="color:var(--muted)">Волна <span id="df-wave">1</span></span></div><div style="position:relative;max-width:380px;margin:0 auto"><canvas id="df-canvas" width="360" height="300" onclick="dfTap(event)" style="width:100%;display:block;border:1px solid #334155;border-radius:10px;background:#141a10;cursor:crosshair"></canvas><div id="df-banner" style="position:absolute;top:34%;left:0;right:0;text-align:center;color:#ffd98a;font-size:18px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none">ЗАЩИЩАЙ МОНОЛИТ!</div><div id="df-menu" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,10,6,.72);border-radius:10px;padding:10px"><div style="color:#e8f5c8;font-weight:700;text-align:center">🛡 ОБОРОНА МОНОЛИТА<br><span style="font-size:.78rem;font-weight:400;color:#b8cf8e">Отбивай Долг, Свободу, бандитов,<br>военных, ренегатов и наёмников!<br><span style="color:#ff9a8a">⚠ Со 2-й волны военные, ренегаты и наёмники СТРЕЛЯЮТ — убивай их первыми!</span></span></div><button class="btn-primary" onclick="dfStart()">▶ В БОЙ</button></div><div id="df-over" style="position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,6,4,.8);border-radius:10px;padding:10px"><div style="color:#ff8a7a;font-weight:700;font-size:1.05rem">☠️ МОНОЛИТ ПАЛ</div><div style="font-size:.84rem;color:#e8e0c8;text-align:center">Очки: <b id="df-fscore">0</b><br>Рекорд: <b id="df-fbest">0</b><br>Пси за бой: <b id="df-fpsi" style="color:var(--success)">0</b></div><button class="btn-primary" onclick="dfStart()">🔄 ЕЩЁ РАЗ</button></div></div><div style="font-size:.8rem;color:var(--muted)">Отбито врагов всего: <b style="color:var(--success)">${state.defenseKills||0}</b> • Пси заработано в обороне: <b style="color:var(--success)">${fmt(state.defensePsiTotal||0)}</b></div></div>`;
     dfInit();
     return;
   }
@@ -728,7 +736,7 @@ function renderTab(){
     return;
   }
   if(currentTab==="achievements"){
-    c.innerHTML='<div class="items-list">'+ACHIEVEMENTS.map(a=>{const d=!!state.achievements[a.id];return`<div class="card ${d?'unlocked':''}"><div><div class="card-header"><span class="card-title">${d?'✅':'🔒'} ${a.name}</span><span class="card-lvl">+5% Пси</span></div><div class="card-desc">${a.desc}</div></div></div>`}).join("")+'</div>';
+    const _achCnt=Object.keys(state.achievements).length;c.innerHTML='<div style="text-align:center;margin-bottom:10px"><span class="activated-badge">🏆 Открыто: '+_achCnt+' из '+ACHIEVEMENTS.length+'</span> <span class="activated-badge" style="margin-left:6px">📈 Бонус: +'+(_achCnt*5)+'% к Пси</span></div><div class="items-list">'+ACHIEVEMENTS.map(a=>{const d=!!state.achievements[a.id];return`<div class="card ${d?'unlocked':''}"><div><div class="card-header"><span class="card-title">${d?'✅':'🔒'} ${a.name}</span><span class="card-lvl">+5% Пси</span></div><div class="card-desc">${a.desc}</div></div></div>`}).join("")+'</div>';
     return;
   }
   if(currentTab==="cheats"){
@@ -780,7 +788,7 @@ function showToast(m){const t=document.createElement("div");t.className="toast";
 
 const STORAGE_KEYS=["monolith_clicker_v15","monolith_clicker_v13","monolith_clicker_v12","monolith_clicker_v11","monolith_clicker_v10","monolith_clicker_v9","monolith_clicker_v8","monolith_clicker_v7","monolith_clicker_v6","monolith_clicker_v5","monolith_clicker_v4","monolith_clicker_v3","monolith_clicker_save","monolithClickerSave"];
 function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.unlockedSecrets=state.unlockedSecrets.filter(l=>l.indexOf("Бутерброд Меченого")>=0);state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;state.raidDepth=state.raidDepth||0;state.raidRuns=state.raidRuns||0;state.cards=state.cards||{};state.cardMults=state.cardMults||{};state.cardDeck=state.cardDeck||[];state.equippedMults=state.equippedMults||[];state.cardWins=state.cardWins||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
-function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V28.1!")}break}}catch(e){}}}}
+function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V30.4!")}break}}catch(e){}}}}
 function manualSave(){safeLS("s","monolith_clicker_v15",JSON.stringify(state));document.getElementById("save-status").textContent="Сохранено в "+new Date().toLocaleTimeString("ru-RU")}
 function exportSaveFile(){manualSave();const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="monolith_clicker_v15_save.json";a.click();URL.revokeObjectURL(u);showToast("Файл сохранения выгружен!")}
 function importSaveFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{if(migrateAndApply(JSON.parse(ev.target.result))){manualSave();checkAchievements();renderTab();updateUI();closeModal("save-modal");showToast("Сохранение загружено!")}}catch(err){showToast("❌ Ошибка файла!")}};r.readAsText(f)}
@@ -792,6 +800,7 @@ setInterval(()=>{
   calibPos+=calibDir*2.4;if(calibPos>=100){calibPos=100;calibDir=-1}if(calibPos<=0){calibPos=0;calibDir=1}
   const cur=document.getElementById("calib-cursor");if(cur)cur.style.left=calibPos+"%";
   if(currentTab==="defense"){dfTick();dfDraw();}
+  if(currentTab==="fishing")fsTick();
   if(currentTab==="detector"){
     if(detTarget){
       const dx=detTarget.x-detPlayer.x,dy=detTarget.y-detPlayer.y,d=Math.hypot(dx,dy);
@@ -809,7 +818,7 @@ setInterval(()=>{if(Math.random()<.45)spawnPsiSurge()},35000);
 // ================== ОБОРОНА МОНОЛИТА (вид сверху) ==================
 var dfW=360,dfH=300,dfCv=null,dfCtx=null;
 var dfRun=false,dfScore=0,dfHearts=3,dfWave=1,dfWaveT=0,dfSpawnT=0,dfArtT=210,dfRunPsi=0;
-var dfEnemies=[],dfBullets=[],dfArts=[],dfFloats=[],dfParts=[];
+var dfEnemies=[],dfBullets=[],dfEBullets=[],dfArts=[],dfFloats=[],dfParts=[];
 var dfPlayer={x:180,y:235,r:16,angle:-Math.PI/2};
 var dfBest=+(safeLS("g","monolith_defense_best")||0);
 var dfBannerT=0;
@@ -817,11 +826,11 @@ var DFACT=[
  {name:'Долг',color:'#c23b3b',hp:1,pts:10,speed:.42,size:12},
  {name:'Свобода',color:'#3fae5a',hp:1,pts:10,speed:.48,size:12},
  {name:'Бандиты',color:'#d1b53a',hp:1,pts:12,speed:.58,size:11},
- {name:'Военные',color:'#4a7fc1',hp:2,pts:18,speed:.42,size:13},
- {name:'Ренегаты',color:'#9a5fbf',hp:1,pts:12,speed:.62,size:11},
- {name:'Наёмники',color:'#d97b2a',hp:3,pts:40,speed:.5,size:14}
+ {name:'Военные',color:'#4a7fc1',hp:2,pts:18,speed:.42,size:13,shoot:1},
+ {name:'Ренегаты',color:'#9a5fbf',hp:1,pts:12,speed:.62,size:11,shoot:1},
+ {name:'Наёмники',color:'#d97b2a',hp:3,pts:40,speed:.5,size:14,shoot:1}
 ];
-var DFBOSS={name:'Грех',color:'#2b2b2b',hp:6,pts:100,speed:.22,size:20};
+var DFBOSS={name:'Грех',color:'#2b2b2b',hp:6,pts:100,speed:.22,size:20,shoot:2};
 function dfBeep(freq,dur,type,vol){try{if(!dfBeep.ctx)dfBeep.ctx=new(window.AudioContext||window.webkitAudioContext)();var o=dfBeep.ctx.createOscillator(),g=dfBeep.ctx.createGain();o.type=type||"square";o.frequency.value=freq;g.gain.value=vol||.05;o.connect(g);g.connect(dfBeep.ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,dfBeep.ctx.currentTime+dur);o.stop(dfBeep.ctx.currentTime+dur)}catch(e){}}
 function dfPsiKill(){const{cpc}=getStats();return Math.max(100,cpc*5)*(1+allyLvl("military")*.06)}
 function dfPsiArt(){const{cpc}=getStats();return Math.max(500,cpc*25)}
@@ -839,6 +848,7 @@ function dfUpdateHud(){
   document.getElementById("df-best").textContent=Math.max(dfBest,dfScore);
   document.getElementById("df-wave").textContent=dfWave;
   document.getElementById("df-hearts").innerHTML="❤️".repeat(Math.max(0,dfHearts))+"🖤".repeat(Math.max(0,3-dfHearts));
+  var wpe=document.getElementById("df-wpn");if(wpe){var bw=bestWeapon();wpe.textContent="🔫 "+(bw.d>0?"×"+(Math.round(bw.d*10)/10):"—")}var pe=document.getElementById("df-prot");if(pe){var ap=armorProt();pe.textContent="🛡 "+(ap.p>0?"−"+Math.round(ap.p*100)+"%":"—");pe.style.color="#7ef7ff"}
 }
 function dfBanner(txt){var b=document.getElementById("df-banner");if(!b)return;b.textContent=txt;b.style.opacity=1;dfBannerT=45;setTimeout(function(){if(dfBannerT<=1)b.style.opacity=0},1200)}
 function dfWaveStr(){return 1+Math.min(dfWave-1,8)*.12}
@@ -850,19 +860,20 @@ function dfSpawnEnemy(){
   else if(side<.85){x=-16;y=Math.random()*dfH*.4}
   else{x=dfW+16;y=Math.random()*dfH*.4}
   var spd=f.speed*dfWaveStr()*(.8+Math.random()*.5);
-  dfEnemies.push({x:x,y:y,f:f,hp:f.hp,maxhp:f.hp,spd:spd,r:f.size,boss:!!boss,wob:Math.random()*6.28});
+  var shootMode=boss?true:(!!f.shoot&&dfWave>=2);
+  dfEnemies.push({x:x,y:y,f:f,hp:f.hp,maxhp:f.hp,spd:spd,r:f.size,boss:!!boss,shooter:shootMode,range:boss?150:105+Math.random()*65,cd:40+Math.floor(Math.random()*40),cdMax:boss?75:Math.max(50,120-dfWave*7),wob:Math.random()*6.28});
 }
 function dfSpawnArtifact(){dfArts.push({x:20+Math.random()*(dfW-40),y:20+Math.random()*dfH*.55,vy:.25+Math.random()*.3,t:0,life:320})}
 function dfFloat(x,y,txt,color){dfFloats.push({x:x,y:y,txt:txt,color:color,t:0})}
 function dfBurst(x,y,color){for(var i=0;i<8;i++){var a=Math.random()*6.28,s=.5+Math.random()*1.6;dfParts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,color:color})}}
 function dfShoot(tx,ty){var ang=Math.atan2(ty-dfPlayer.y,tx-dfPlayer.x);dfPlayer.angle=ang;dfBullets.push({x:dfPlayer.x,y:dfPlayer.y,tx:tx,ty:ty,t:0});dfBeep(180,.07,"sawtooth",.04)}
 function dfTapEnemy(e){
-  dfShoot(e.x,e.y);e.hp--;
+  dfShoot(e.x,e.y);var _wm=bestWeapon().d;e.hp-=_wm;
   if(e.hp<=0){
     dfScore+=e.f.pts;var k=dfPsiKill();dfRunPsi+=k;state.defensePsiTotal=(state.defensePsiTotal||0)+k;state.defenseKills=(state.defenseKills||0)+1;tryCollect(.02);
     safeAddPsi(k);dfFloat(e.x,e.y,"+"+e.f.pts,"#ffe27a");dfBurst(e.x,e.y,e.f.color);dfBeep(90,.15,"square",.06);
     dfEnemies.splice(dfEnemies.indexOf(e),1);dfUpdateHud();checkAchievements();updateUI();
-  }else{dfFloat(e.x,e.y,"-1","#ffffff")}
+  }else{dfFloat(e.x,e.y,"-"+Math.max(1,Math.round(_wm)),"#ffffff")}
 }
 function dfTapArtifact(a){dfScore+=50;var k=dfPsiArt();dfRunPsi+=k;state.defensePsiTotal=(state.defensePsiTotal||0)+k;safeAddPsi(k);dfFloat(a.x,a.y,"+50 💎","#7ef7ff");dfBurst(a.x,a.y,"#7ef7ff");dfBeep(880,.2,"sine",.07);dfArts.splice(dfArts.indexOf(a),1);dfUpdateHud();updateUI()}
 function dfTap(ev){
@@ -882,7 +893,7 @@ function dfGameOver(){
 }
 function dfStart(){
   dfScore=0;dfHearts=3;dfWave=1;dfWaveT=0;dfSpawnT=0;dfArtT=160;dfRunPsi=0;
-  dfEnemies=[];dfBullets=[];dfArts=[];dfFloats=[];dfParts=[];
+  dfEnemies=[];dfBullets=[];dfEBullets=[];dfArts=[];dfFloats=[];dfParts=[];
   dfPlayer.x=dfW/2;dfPlayer.y=dfH-65;dfPlayer.angle=-Math.PI/2;
   var m=document.getElementById("df-menu"),o=document.getElementById("df-over");
   if(m)m.style.display="none";if(o)o.style.display="none";
@@ -902,9 +913,24 @@ function dfTick(){
   dfArtT++;if(dfArtT>=210){dfArtT=0;dfSpawnArtifact()}
   for(var i=dfEnemies.length-1;i>=0;i--){
     var e=dfEnemies[i],dx=dfPlayer.x-e.x,dy=dfPlayer.y-e.y,d=Math.hypot(dx,dy)||1;
-    e.wob+=.05;e.x+=dx/d*e.spd+Math.sin(e.wob)*.4;e.y+=dy/d*e.spd;
-    if(d<e.r+dfPlayer.r+2){dfHearts--;dfUpdateHud();dfBurst(e.x,e.y,"#ff6a5a");dfBeep(120,.25,"sawtooth",.08);dfEnemies.splice(i,1);if(dfHearts<=0)dfGameOver()}
+    e.wob+=.05;
+    if(e.shooter){
+      if(d>e.range){e.x+=dx/d*e.spd*.75+Math.sin(e.wob)*.4;e.y+=dy/d*e.spd*.75}
+      else{e.cd--;if(e.cd<=0){e.cd=e.cdMax;var ua=1+Math.min(dfWave-1,8)*.05;dfEBullets.push({x:e.x,y:e.y,tx:dfPlayer.x,ty:dfPlayer.y,sp:2.1*ua,t:0});dfBeep(320,.09,"triangle",.04);dfFloat(e.x,e.y-e.r-10,"!","#ff8a7a");dfBurst(e.x,e.y,"#ff8a7a")}}
+    }else{e.x+=dx/d*e.spd+Math.sin(e.wob)*.4;e.y+=dy/d*e.spd}
+    if(d<e.r+dfPlayer.r+2){dfEnemies.splice(i,1);var apC=armorProt();if(apC.p>0&&Math.random()<apC.p){dfFloat(dfPlayer.x,dfPlayer.y-24,"🛡 БЛОК","#7ef7ff");dfBurst(dfPlayer.x,dfPlayer.y,"#7ef7ff")}else{dfHearts--;dfUpdateHud();dfBurst(e.x,e.y,"#ff6a5a");dfBeep(120,.25,"sawtooth",.08);if(dfHearts<=0)dfGameOver()}}
   }
+  if(dfRun)dfEBullets.forEach(function(b){
+    b.t++;var bx=b.tx-b.x,by=b.ty-b.y,bd=Math.hypot(bx,by)||1;
+    b.x+=bx/bd*b.sp;b.y+=by/bd*b.sp;
+    if(Math.hypot(dfPlayer.x-b.x,dfPlayer.y-b.y)<dfPlayer.r+4){
+      var apB=armorProt();
+      if(apB.p>0&&Math.random()<apB.p){dfFloat(dfPlayer.x,dfPlayer.y-24,"🛡 БЛОК","#7ef7ff");dfBurst(b.x,b.y,"#7ef7ff");b.dead=1}
+      else{dfHearts--;dfUpdateHud();dfBurst(b.x,b.y,"#ff8a7a");dfBeep(110,.3,"sawtooth",.08);
+      if(dfHearts<=0)dfGameOver()}
+    }
+  });
+  dfEBullets=dfEBullets.filter(function(b){return b.t<260&&dfRun&&!b.dead&&Math.hypot(dfPlayer.x-b.x,dfPlayer.y-b.y)>=dfPlayer.r+4});
   dfArts.forEach(function(a){a.t++;a.y+=a.vy;if(a.t>a.life)dfArts.splice(dfArts.indexOf(a),1)});
   dfBullets.forEach(function(b){b.t++});dfBullets=dfBullets.filter(function(b){return b.t<10});
   dfFloats.forEach(function(f){f.t++});dfFloats=dfFloats.filter(function(f){return f.t<40});
@@ -943,6 +969,13 @@ function dfDraw(){
     ctx.fillStyle="rgba(0,0,0,0.35)";ctx.fillRect(-e.r*.7,-2,e.r*1.4,3.5);ctx.restore();
     if(e.hp<e.maxhp){ctx.fillStyle="#333";ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,4);ctx.fillStyle="#7ce860";ctx.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*(e.hp/e.maxhp),4)}
     if(e.boss){ctx.fillStyle="#ff8a7a";ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.fillText("ГРЕХ",e.x,e.y-e.r-12)}
+    if(e.shooter){
+      var d0=Math.hypot(dfPlayer.x-e.x,dfPlayer.y-e.y);
+      var adx=dfPlayer.x-e.x,ady=dfPlayer.y-e.y,ad=Math.hypot(adx,ady)||1;
+      ctx.strokeStyle="rgba(40,40,40,0.9)";ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(e.x+adx/ad*e.r*.6,e.y+ady/ad*e.r*.6);ctx.lineTo(e.x+adx/ad*(e.r+5),e.y+ady/ad*(e.r+5));ctx.stroke();
+      if(d0<=e.range&&e.cd<e.cdMax*.3){ctx.strokeStyle="rgba(255,90,60,0.8)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,6.28);ctx.stroke()}
+    }
   });
   dfBullets.forEach(function(b){
     var dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy);
@@ -951,6 +984,12 @@ function dfDraw(){
     ctx.beginPath();ctx.moveTo(hx,hy);
     var k2=Math.max(0,(b.t*14-34))/Math.max(d,.001);
     ctx.lineTo(b.x+dx*k2,b.y+dy*k2);ctx.stroke();
+  });
+  dfEBullets.forEach(function(b){
+    var bx=b.tx-b.x,by=b.ty-b.y,bd=Math.hypot(bx,by)||1,ux=bx/bd,uy=by/bd;
+    ctx.strokeStyle="rgba(255,130,95,0.9)";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-ux*13,b.y-uy*13);ctx.stroke();
+    ctx.fillStyle="#ffd9c9";ctx.beginPath();ctx.arc(b.x,b.y,2.2,0,6.28);ctx.fill();
   });
   dfParts.forEach(function(p){ctx.globalAlpha=Math.max(0,1-p.t/20);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,6.28);ctx.fill()});
   ctx.globalAlpha=1;
@@ -1010,7 +1049,42 @@ function renderCardsTab(){
  c.innerHTML=h;
 }
 
-/* === V28.1: переводчик удалён — игра полностью на русском === */
+/* === V29.1: переводчик удалён — игра полностью на русском === */
+/* === V30.2: РЫБАЛКА === */
+/* === V30.4: счётчик улова и рекорда обновляются сразу === */
+var fs={phase:"idle",t:0,last:0,waitT:0,biteT:0,fish:null,pos:60,vel:60,zone:150,zw:60,prog:0,fightT:0};
+const FISHES=[
+ {n:"Бычок-подводник",e:"🐟",w:40,p:60,c:"#9ab38a"},
+ {n:"Карась",e:"🐟",w:25,p:180,c:"#8fb0d0"},
+ {n:"Сазан",e:"🐠",w:15,p:600,c:"#d0a04f"},
+ {n:"Сом",e:"🐡",w:10,p:1800,c:"#7d7a5c"},
+ {n:"Стерлядь",e:"🐠",w:7,p:6000,c:"#cfd8e8"},
+ {n:"Плоть-мутант",e:"🧟",w:2.5,p:22000,c:"#b04f4f"},
+ {n:"Золотая рыбка",e:"✨",w:0.5,p:120000,c:"#ffd166"}
+];
+function fsRoll(){var r=Math.random()*100,acc=0;for(var i=0;i<FISHES.length;i++){acc+=FISHES[i].w;if(r<=acc)return FISHES[i]}return FISHES[0]}
+function fsAction(){if(fs.phase==="idle"||fs.phase==="wait")fsStart();else if(fs.phase==="bite")fsHook();else if(fs.phase==="fight")fsPull()}
+function fsStart(){if(fs.phase!=="idle")return;fs.phase="wait";fs.waitT=2+Math.random()*4;fsStatus("🌀 Забросил удочку... ждём поклёвку");fsBtn()}
+function fsHook(){if(fs.phase!=="bite")return;fs.fish=fsRoll();fs.phase="fight";fs.pos=60;fs.vel=(Math.random()<.5?-1:1)*(40+Math.random()*50);fs.zone=45+Math.random()*210;fs.zw=55+Math.random()*25;fs.prog=0;fs.fightT=9;fsStatus("🤼 Держи рыбку в зелёной зоне! Жми «ТЯНИ!»");fsBtn();fsPulse(true)}
+function fsPull(){if(fs.phase!=="fight")return;if(Math.abs(fs.pos-fs.zone)<=fs.zw/2){fs.prog=Math.min(100,fs.prog+22);fsPulse(true)}else{fs.prog=Math.max(0,fs.prog-12);fsPulse(false)}if(fs.prog>=100)fsCatch()}
+function fsCatch(){var f=fs.fish;state.fishCaught=(state.fishCaught||0)+1;state.fishBest=Math.max(state.fishBest||0,f.p);safeAddPsi(f.p);showToast(f.e+" Поймано: "+f.n+" — +"+f.p+" Пси!");var cEl=document.getElementById("fs-caught"),bEl=document.getElementById("fs-best");if(cEl)cEl.textContent=fmt(state.fishCaught);if(bEl)bEl.textContent=fmt(state.fishBest);fsReset("🐟 Улов: "+f.n+" (+"+fmt(f.p)+" Пси). Забрось ещё!");checkAchievements();updateUI()}
+function fsEscape(){showToast("🎣 "+(fs.fish?fs.fish.n:"Рыба")+" сорвалась...");fsReset()}
+function fsReset(t){fs.phase="idle";fs.fish=null;fs.prog=0;fsStatus(t||"Забрось удочку!");fsBtn()}
+function fsBtn(){var b=document.getElementById("fs-btn");if(!b)return;b.textContent=fs.phase==="idle"?"🎣 Забросить удочку":fs.phase==="wait"?"⏳ Ждём поклёвку...":fs.phase==="bite"?"❗ ПОДСЕЧЬ!":"❗ ТЯНИ!"}
+function fsStatus(t){var el=document.getElementById("fs-status");if(el)el.textContent=t}
+function fsPulse(ok){var el=document.getElementById("fs-canvas");if(!el)return;el.style.borderColor=ok?"#22c55e":"#ef4444";setTimeout(function(){el.style.borderColor="#334155"},120)}
+function fsTick(){var b=document.getElementById("fs-btn");if(!b)return;var now=Date.now();var dt=fs.last?(now-fs.last)/1000:0;fs.last=now;dt=Math.min(.2,Math.max(0,dt));fs.t+=dt;
+ if(fs.phase==="wait"){fs.waitT-=dt;if(fs.waitT<=0){fs.phase="bite";fs.biteT=2.2;fsStatus("🔥 РЫБА КЛЮЁТ! Жми «ПОДСЕЧЬ»!");fsBtn()}}
+ else if(fs.phase==="bite"){fs.biteT-=dt;if(fs.biteT<=0){fsStatus("😮 Рыба уплыла... пробуй ещё");fsReset()}}
+ else if(fs.phase==="fight"){fs.fightT-=dt;fs.pos+=fs.vel*dt;if(fs.pos<25){fs.pos=25;fs.vel=Math.abs(fs.vel)*(0.9+Math.random()*0.4)}if(fs.pos>275){fs.pos=275;fs.vel=-Math.abs(fs.vel)*(0.9+Math.random()*0.4)}if(Math.random()<0.04*60*dt)fs.vel=-Math.sign(fs.vel||1)*(40+Math.random()*70);if(fs.fightT<=0){fsStatus("⌛ Рыба вырвалась...");fsReset()}else fsStatus("🤼 Тяни, когда рыбка в зелёной зоне! Прогресс: "+Math.round(fs.prog)+"% ("+Math.ceil(fs.fightT)+" сек)")}
+ fsDraw(document.getElementById("fs-canvas"))}
+function fsDraw(cv){if(!cv)return;var ctx=cv.getContext("2d");ctx.clearRect(0,0,300,110);
+ var grd=ctx.createLinearGradient(0,0,0,110);grd.addColorStop(0,"#16324f");grd.addColorStop(1,"#0b1a2a");ctx.fillStyle=grd;ctx.fillRect(0,0,300,110);
+ if(fs.phase==="wait"){var bob=Math.sin(fs.t*6)>0?4:-4;ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(150,50+bob,9,0,6.28);ctx.fill();ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.arc(150,46+bob,3,0,6.28);ctx.fill()}
+ else if(fs.phase==="bite"){var sh=Math.sin(fs.t*30)*8;ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(150,50+sh,11,0,6.28);ctx.fill();ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.arc(150,46+sh,3.5,0,6.28);ctx.fill()}
+ else if(fs.phase==="fight"){ctx.fillStyle="rgba(34,197,94,.35)";ctx.fillRect(fs.zone-fs.zw/2,0,fs.zw,110);ctx.strokeStyle="#22c55e";ctx.lineWidth=2;ctx.strokeRect(fs.zone-fs.zw/2,0,fs.zw,110);ctx.fillStyle=fs.fish?fs.fish.c:"#fff";ctx.beginPath();ctx.ellipse(fs.pos,55,16,10,0,0,6.28);ctx.fill();ctx.fillStyle="#0b0e11";ctx.beginPath();ctx.arc(fs.pos+6,52,2.5,0,6.28);ctx.fill();ctx.fillStyle="rgba(0,0,0,.4)";ctx.fillRect(20,95,260,10);ctx.fillStyle="#22c55e";ctx.fillRect(20,95,260*fs.prog/100,10);ctx.strokeStyle="#e8b13a";ctx.lineWidth=1;ctx.strokeRect(20,95,260,10)}
+ else{ctx.fillStyle="#7fa8c9";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText("Забрось удочку!",150,95);ctx.font="30px sans-serif";ctx.fillText("🎣",150,60)}}
+function renderFishingTab(){var c=document.getElementById("tab-content");if(!c)return;c.innerHTML='<div class="det-box"><h3 style="color:#e8b13a">🎣 РЫБАЛКА</h3><p style="font-size:.82rem;color:var(--muted)">С затона возле завода у лаборатории X-16 в реку стекает странная вода, а с ней — мутанты и очень сытная рыба. Забрось удочку, дождись поклёвки, подсеки — и тяни: держи рыбку в зелёной зоне, пока шкала не заполнится! Улов приносит Пси, а Золотая рыбка — джекпот ✨</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.84rem;font-weight:700"><span style="color:var(--gold)">🐟 Поймано: <span id="fs-caught">'+(state.fishCaught||0)+'</span></span><span style="color:#7ef7ff">🏆 Рекорд: <span id="fs-best">'+fmt(state.fishBest||0)+'</span> Пси</span></div><canvas id="fs-canvas" width="300" height="110" style="width:100%;max-width:340px;display:block;margin:10px auto;border:1px solid #334155;border-radius:10px;background:#0b1a2a"></canvas><div id="fs-status" style="text-align:center;color:#e8f5c8;font-weight:700;font-size:.9rem;min-height:1.2em">Забрось удочку!</div><button id="fs-btn" class="btn-primary" onclick="fsAction()" style="display:block;margin:10px auto">🎣 Забросить удочку</button><div style="text-align:center;color:var(--muted);font-size:.75rem;margin-top:4px">🐟 Бычок +60 · Карась +180 · Сазан +600 · Сом +1 800 · Стерлядь +6 000 · 🧟 Плоть-мутант +22 000 · ✨ Золотая рыбка +120 000 Пси</div></div>';fsBtn();fsDraw(document.getElementById("fs-canvas"))}
 /* === Клавиатура: Пробел/Enter — клик, 1–9/0 и Q,E,R,T,Y,U,I — вкладки, [ ] — листать === */
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -1030,7 +1104,7 @@ document.addEventListener("keydown",e=>{
     if(tabs[i]){e.preventDefault();tabs[i].click()}
     return;
   }
-  const letTab={KeyQ:10,KeyE:11,KeyR:12,KeyT:13,KeyY:14,KeyU:15,KeyI:16};
+  const letTab={KeyQ:10,KeyE:11,KeyR:12,KeyT:13,KeyY:14,KeyU:15,KeyI:16,KeyO:17};
   if(letTab[e.code]!==undefined){
     const i=letTab[e.code];
     if(tabs[i]){e.preventDefault();tabs[i].click()}
