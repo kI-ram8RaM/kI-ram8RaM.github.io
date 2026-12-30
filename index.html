@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V20.3</title>
+<title>Зов Монолита — Кликер V22.0</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -92,7 +92,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V20.3</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V22.0</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -153,6 +153,8 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
       <button class="tab-btn" onclick="switchTab('food',this)">🥫 Провизия</button>
       <button class="tab-btn" onclick="switchTab('detector',this)">🧭 Детектор</button>
       <button class="tab-btn" onclick="switchTab('defense',this)">🛡 Оборона</button>
+      <button class="tab-btn" onclick="switchTab('collections',this)">🎴 Коллекции</button>
+      <button class="tab-btn" onclick="switchTab('alliances',this)">🤝 Союзы</button>
       <button class="tab-btn" onclick="switchTab('calib',this)">🛠 Калибровка</button>
       <button class="tab-btn" onclick="switchTab('prestige',this)">💎 Перерождение</button>
       <button class="tab-btn" onclick="switchTab('achievements',this)">🏆 Достижения</button>
@@ -179,8 +181,8 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V20.3)</h2>
-    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V20.3.</p>
+    <h2>💾 Сохранение и перенос (V1–V22.0)</h2>
+    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V22.0.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
       <button class="btn-psi" onclick="exportSaveFile()">⬇ Выгрузить (.json)</button>
@@ -195,7 +197,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 <script>
 // --- Безопасное хранилище: если браузер запретил localStorage, игра всё равно работает (без сохранения) ---
 var _memStore={};
-function safeLS(op,k,v){try{if(op==="g")return safeLS("g",k);if(op==="s")return safeLS("s",k,v);return safeLS("r",k)}catch(e){if(op==="g")return(k in _memStore)?_memStore[k]:null;if(op==="s"){_memStore[k]=v;return}delete _memStore[k]}}
+function safeLS(op,k,v){try{if(op==="g")return window.localStorage.getItem(k);if(op==="s")return window.localStorage.setItem(k,String(v));window.localStorage.removeItem(k)}catch(e){if(op==="g")return(k in _memStore)?_memStore[k]:null;if(op==="s"){_memStore[k]=String(v);return}delete _memStore[k]}}
 
 const RANKS=[{name:"Неофит Монолита",req:0},{name:"Послушник Саркофага",req:500},{name:"Боец отряда",req:5000},{name:"Страж Периметра",req:50000},{name:"Ветеран Припяти",req:500000},{name:"Мастер-фанатик",req:5000000},{name:"Хранитель Кристалла",req:50000000},{name:"Проповедник Исполнителя",req:500000000},{name:"Глас Монолита",req:5000000000},{name:"Абсолют Ноосферы",req:1e15}];
 const UPGRADES=[{id:"u1",name:"Молитва у алтаря",desc:"+1 к силе клика",baseCost:15,mult:1.15,cpc:1,cps:0},{id:"u2",name:"Пси-ретранслятор",desc:"+2 Пси/сек",baseCost:50,mult:1.16,cpc:0,cps:2},{id:"u3",name:"Концентрация фанатика",desc:"+6 к силе клика",baseCost:220,mult:1.17,cpc:6,cps:0},{id:"u4",name:"Полевой пси-маяк",desc:"+18 Пси/сек",baseCost:750,mult:1.18,cpc:0,cps:18},{id:"u5",name:"Резонанс Саркофага",desc:"+35 клик и +65 Пси/сек",baseCost:3200,mult:1.19,cpc:35,cps:65},{id:"u6",name:"Обелиск Зоны",desc:"+420 Пси/сек",baseCost:18000,mult:1.2,cpc:0,cps:420}];
@@ -215,34 +217,21 @@ const FOOD=[
 const PRESTIGE_PERKS=[{id:"p1",name:"Зов Саркофага",desc:"+25% к общему множителю за уровень",baseCost:1,mult:1.6},{id:"p2",name:"Память крови",desc:"+40% к силе клика за уровень",baseCost:1,mult:1.6},{id:"p3",name:"Благословение Исполнителя",desc:"+40% к автодобыче за уровень",baseCost:1,mult:1.6},{id:"p4",name:"Наследие фанатика",desc:"+5 000 стартовой Пси-энергии после перерождения",baseCost:2,mult:1.8},{id:"p5",name:"Аномальный резонанс",desc:"+25% к получению Осколков Монолита",baseCost:3,mult:2}];
 const ACHIEVEMENTS=[{id:"ach1",name:"Первый шёпот",desc:"1 клик по бойцу",check:s=>s.totalClicks>=1},{id:"ach2",name:"Рвение неофита",desc:"250 кликов",check:s=>s.totalClicks>=250},{id:"ach3",name:"Тысяча ударов",desc:"1 000 кликов",check:s=>s.totalClicks>=1000},{id:"ach4",name:"Первая тысяча Пси",desc:"1 000 Пси за цикл",check:s=>s.cycleEarned>=1000},{id:"ach5",name:"Порог Исполнителя",desc:"100 000 Пси за цикл",check:s=>s.cycleEarned>=100000},{id:"ach6",name:"Миллионер Зоны",desc:"1 000 000 Пси за цикл",check:s=>s.cycleEarned>=1000000},{id:"ach7",name:"Охотник за артефактами",desc:"10 уровней артефактов",check:s=>sumLevels(s.levels,ARTIFACTS)>=10},{id:"ach8",name:"Арсенал Монолита",desc:"15 единиц оружия",check:s=>sumLevels(s.levels,WEAPONS)>=15},{id:"ach9",name:"Непробиваемая броня",desc:"15 комплектов брони",check:s=>sumLevels(s.levels,ARMOR)>=15},{id:"ach10",name:"Перерождённый",desc:"1 перерождение",check:s=>s.rebirths>=1},{id:"ach11",name:"Повелитель Выжигателя",desc:"Построить Антенну Выжигателя",check:s=>s.antennaLevel>=1},{id:"ach12",name:"Вкус S.T.A.L.K.E.R. 2",desc:"Выпить Non Stop Limited Edition",check:s=>s.drankLimited===true},{id:"ach13",name:"Мем Зоны: «Слышь, Монолит, дай бутерброд!»",desc:"Секретное! Съесть легендарный Бутерброд Меченого прямо у Монолита",check:s=>s.ateSandwich===true},{id:"ach14",name:"Оборона Монолита",desc:"Отбить 50 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=50}];
 
-function maxAllProgress(s){
-  [UPGRADES,ARTIFACTS,WEAPONS,ARMOR].forEach(arr=>{arr.forEach(i=>{s.levels[i.id]=Math.max(s.levels[i.id]||0,500)})});
-  PRESTIGE_PERKS.forEach(p=>{s.perks[p.id]=Math.max(s.perks[p.id]||0,250)});
-  s.rebirths=Math.max(s.rebirths||0,100);
-  s.shards=Math.max(s.shards||0,999999999);
-  s.antennaLevel=Math.max(s.antennaLevel||0,50);
-  s.antennaCooldown=0;
-  s.psi=Math.max(s.psi||0,1e150);
-  s.cycleEarned=Math.max(s.cycleEarned||0,s.psi);
-  s.totalClicks=Math.max(s.totalClicks||0,100000);
-  s.drankLimited=true;s.sandwichUnlocked=true;s.ateSandwich=true;
-  ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});
-}
-
 const SECRET_REGISTRY={
-  "1946572830":{label:"Безграничная Пси-энергия (1e100 Пси)",action:s=>{s.psi=Math.max(s.psi*1e30,1e100);s.cycleEarned=Math.max(s.cycleEarned,s.psi)}},
-  "1287236451":{label:"+999 999 Осколков Монолита",action:s=>{s.shards+=999999}},
-  "1483051924":{label:"Non Stop Limited Edition (x7.5)",action:s=>{activateBuff("Non Stop Limited Edition",7.5,90);s.drankLimited=true}},
-  "1739204815":{label:"Антенна Выжигателя (+1 ур.)",action:s=>{s.antennaLevel=Math.max(1,s.antennaLevel+1);s.antennaCooldown=0}},
-  "9900881122":{label:"АБСОЛЮТ МОНОЛИТА (Всё на максимум!)",action:s=>maxAllProgress(s)},
   "6042708551":{label:"Сброс Пси-энергии (0 Пси)",action:s=>{s.psi=0;s.cycleEarned=0;activeBuffs=[];antennaPulseTimer=0}},
   "3355114477":{label:"🥪 Секретная еда: Бутерброд Меченого!",action:s=>{s.sandwichUnlocked=true;activateBuff("Бутерброд Меченого",10,60);s.ateSandwich=true}},
   "5207461839":{label:"⏬ Пси-минус: изучения обнулены, Пси ушло в минус!",action:s=>{s.levels={};s.antennaLevel=0;s.antennaCooldown=0;s.psi=-1;s.cycleEarned=-1;s.psiNegative=true;activeBuffs=[];antennaPulseTimer=0}},
-  "9164823750":{label:"⏫ Пси-минус выключен (обычный режим)",action:s=>{s.psiNegative=false;if(s.psi<0)s.psi=0;if(s.cycleEarned<0)s.cycleEarned=0}}
+  "9164823750":{label:"⏫ Пси-минус выключен (обычный режим)",action:s=>{s.psiNegative=false;if(s.psi<0)s.psi=0;if(s.cycleEarned<0)s.cycleEarned=0}},
+  "2953935209":{label:"🌟 Бескрайняя Пси-энергия!",action:s=>{s.psi=1e100;s.cycleEarned=Math.max(s.cycleEarned||0,1e100)}},
+  "7452996632":{label:"💎 +999 999 Осколков Монолита!",action:s=>{s.shards=(s.shards||0)+999999}},
+  "8125570309":{label:"⚡ Non Stop Limited Edition активирован!",action:s=>{s.drankLimited=true;activateBuff("Non Stop Limited Edition",7.5,90)}},
+  "6503958683":{label:"📡 Антенна Выжигателя усилена бесплатно!",action:s=>{s.antennaLevel=(s.antennaLevel||0)+1;s.antennaCooldown=0}},
+  "7770000001":{label:"💠 АБСОЛЮТ МОНОЛИТА: всё на максимум!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});activeBuffs=[];antennaPulseTimer=0}},
+  "7770000002":{label:"👑 ВЛАДЫКА ЗОНЫ: максимум всего, коллекций и союзов!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});activeBuffs=[];antennaPulseTimer=0}}
 };
-function codeSignature(str){return({MONOLITHGOD:"1946572830",SHARDS999:"1287236451",NONSTOP2:"1483051924",BRAINSCORCHER:"1739204815",MONOLITHMAX:"9900881122",FULLMAX:"9900881122",PSIRESET:"6042708551",RESETPSI:"6042708551",RESETALL:"6042708551",SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",PSIMINUS:"5207461839",MINUSPSI:"5207461839",MONOLITHMINUS:"5207461839",PSIPLUS:"9164823750",PLUSPSI:"9164823750",MINUSOFF:"9164823750"})[str]||null}
+function codeSignature(str){return({PSIRESET:"6042708551",RESETPSI:"6042708551",RESETALL:"6042708551",SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",PSIMINUS:"5207461839",MINUSPSI:"5207461839",MONOLITHMINUS:"5207461839",PSIPLUS:"9164823750",PLUSPSI:"9164823750",MINUSOFF:"9164823750",MONOLITHGOD:"2953935209",GODPSI:"2953935209",SHARDS999:"7452996632",NONSTOP2:"8125570309",BRAINSCORCHER:"6503958683",MONOLITMAX:"7770000001",MONOLITBOG:"7770000002",BOGMAX:"7770000002"})[str]||null}
 
-function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[]}}
+function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0}}
 let state=defaultState(),activeBuffs=[],antennaPulseTimer=0,currentTab="upgrades";
 let calibPos=0,calibDir=1,calibZoneStart=38,calibZoneWidth=24,calibWeaponIdx=0;
 const CALIB_WEAPONS=["Гаусс-пушка «Изделие №62»","Винтарь-ВС Монолита","ФТ-200М с ПСО-1","АН-94 «Абакан»","РПГ-7у"];
@@ -283,7 +272,7 @@ function checkDetectorCollisions(){
     const {cps,cpc}=getStats();
     const bonusPsi=Math.max(5000,Math.floor(cpc*40+cps*20));
     safeAddPsi(bonusPsi);
-    state.artifactsScanned=(state.artifactsScanned||0)+1;
+    state.artifactsScanned=(state.artifactsScanned||0)+1;tryCollect(.08);
     activateBuff("Сканер «Велес»: резонанс",3.0,30);
     const cntEl=document.getElementById("det-count");
     if(cntEl)cntEl.textContent=state.artifactsScanned;
@@ -333,6 +322,66 @@ window.addEventListener("keydown",e=>{
 });
 
 function sumLevels(o,a){return a.reduce((acc,i)=>acc+(o[i.id]||0),0)}
+
+// ================== КОЛЛЕКЦИИ ГРУППИРОВОК (V21.0) ==================
+const COLLECTION_FACTIONS=[{id:"dolg",name:"Долг",icon:"🛡"},{id:"svoboda",name:"Свобода",icon:"🌿"},{id:"mercs",name:"Наёмники",icon:"🎯"},{id:"bandits",name:"Бандиты",icon:"💀"},{id:"military",name:"Военные",icon:"🎖"},{id:"science",name:"Учёные",icon:"🧪"}];
+const RARITY_INFO=[{name:"Обычный",color:"#94a3b8"},{name:"Редкий",color:"#38bdf8"},{name:"Эпический",color:"#a855f7"},{name:"Легендарный",color:"#facc15"}];
+const COLLECTIBLES=[
+ 
+ {id:"d1",f:"dolg",name:"Шеврон Долга",e:"🛡",r:0},{id:"d2",f:"dolg",name:"Устав Долга",e:"📜",r:1},{id:"d3",f:"dolg",name:"Знак «Долг не пуст»",e:"🖤",r:2},{id:"d4",f:"dolg",name:"Медаль за Кордон",e:"🥇",r:3},
+ {id:"s1",f:"svoboda",name:"Папоротник Зоны",e:"🌿",r:0},{id:"s2",f:"svoboda",name:"Баллончик «Свобода»",e:"🎨",r:1},{id:"s3",f:"svoboda",name:"Флаг Свободы",e:"🚩",r:2},{id:"s4",f:"svoboda",name:"Мишка-миротворец",e:"🧸",r:3},
+ {id:"n1",f:"mercs",name:"Прицел наёмника",e:"🎯",r:0},{id:"n2",f:"mercs",name:"Аптечка «Хиро»",e:"🩹",r:1},{id:"n3",f:"mercs",name:"Контракт наёмника",e:"🖊",r:2},{id:"n4",f:"mercs",name:"Тайник Клыка",e:"🗺",r:3},
+ {id:"b1",f:"bandits",name:"Тушёнка бандитов",e:"🥫",r:0},{id:"b2",f:"bandits",name:"Пачка денег Зоны",e:"💵",r:1},{id:"b3",f:"bandits",name:"Кубик судьбы",e:"🎲",r:2},{id:"b4",f:"bandits",name:"Корона шайки",e:"👑",r:3},
+ {id:"v1",f:"military",name:"Погон полковника",e:"🎖",r:0},{id:"v2",f:"military",name:"Рация «Тополь»",e:"📡",r:1},{id:"v3",f:"military",name:"Каска Логинова",e:"🪖",r:2},{id:"v4",f:"military",name:"Чип военного ИИ",e:"🛰",r:3},
+ {id:"u1c",f:"science",name:"Проба Зоны",e:"🧪",r:0},{id:"u2c",f:"science",name:"Журнал Сахарова",e:"📓",r:1},{id:"u3c",f:"science",name:"Скрин ноосферы",e:"🛸",r:2},{id:"u4c",f:"science",name:"Артефакт «Калькулятор»",e:"🖥",r:3}
+];
+const MULT_BY_RARITY=[.03,.06,.10,.20];
+function collMult(){let m=0;COLLECTIBLES.forEach(it=>{if(state.collections[it.id])m+=MULT_BY_RARITY[it.r]});COLLECTION_FACTIONS.forEach(f=>{if(COLLECTIBLES.filter(it=>it.f===f.id).every(it=>state.collections[it.id]))m+=.15});return m}
+function rollRarity(){const r=Math.random();return r<.03?3:r<.15?2:r<.42?1:0}
+function tryCollect(chance){
+  if(Math.random()>=chance)return;
+  state.collections=state.collections||{};
+  const pool=COLLECTIBLES.filter(it=>!state.collections[it.id]);
+  if(!pool.length){const{cpc,cps}=getStats();safeAddPsi(Math.max(1000,cpc*20+cps*30)*(1+allyLvl("bandits")*.08));return}
+  const rar=rollRarity(),sub=pool.filter(it=>it.r===rar);
+  const pick=sub.length?sub[Math.floor(Math.random()*sub.length)]:pool[Math.floor(Math.random()*pool.length)];
+  state.collections[pick.id]=true;
+  const fac=COLLECTION_FACTIONS.find(x=>x.id===pick.f);
+  if(fac&&COLLECTIBLES.filter(it=>it.f===fac.id).every(it=>state.collections[it.id])){
+    if(allyLvl(fac.id)<ALLY_MAX){state.alliances[fac.id]=allyLvl(fac.id)+1;showToast("🤝 Полный набор «"+fac.name+"»! Уровень союза: "+state.alliances[fac.id])}
+  }
+  showToast("🎴 Найдено: "+pick.e+" "+pick.name+" ("+RARITY_INFO[pick.r].name+")!");
+  if(currentTab==="collections")renderTab();checkAchievements();updateUI();
+}
+function startRaid(){
+  state.collections=state.collections||{};
+  if((state.raidCd||0)>0)return showToast("⏳ Отряд ещё ищет тайник: "+Math.ceil(state.raidCd)+"с");
+  if(state.psi<5000)return showToast("❌ Нужно 5 000 Пси на рейд");
+  state.psi-=5000;state.raidCd=20;tryCollect(1);renderTab();updateUI();
+}
+
+const ALLIANCES=[
+ {id:"dolg",name:"Долг",icon:"🛡",base:1200,spec:"Долговцы прикрывают в бою: +4% к силе клика за уровень"},
+ {id:"svoboda",name:"Свобода",icon:"🌿",base:1200,spec:"Свободовцы доставляют припасы: +4% к пассивному доходу за уровень"},
+ {id:"mercs",name:"Наёмники",icon:"🎯",base:2000,spec:"Наёмники научили меткости: +1% шанс крит-клика ×10 за уровень"},
+ {id:"bandits",name:"Бандиты",icon:"💀",base:800,spec:"Бандиты делятся добычей: +8% к Пси с рейдов и дубликатов за уровень"},
+ {id:"military",name:"Военные",icon:"🎖",base:2000,spec:"Военные защищают Зону: +6% к Пси за убийства в Обороне за уровень"},
+ {id:"science",name:"Учёные",icon:"🧪",base:1500,spec:"Учёные улучшают детектор: +5% к бонусу артефактов за уровень"}];
+const ALLY_MAX=5;
+function allyLvl(id){return (state.alliances&&state.alliances[id])||0}
+function allyCost(f){return Math.floor(f.base*Math.pow(2.2,allyLvl(f.id)))}
+function allyGlobal(){let m=0;ALLIANCES.forEach(f=>m+=allyLvl(f.id)*.02);return m}
+function buyAlliance(id){
+  const f=ALLIANCES.find(x=>x.id===id);if(!f)return;
+  const l=allyLvl(id);
+  if(l>=ALLY_MAX)return showToast("🤝 "+f.name+": союз уже максимальный!");
+  const cost=allyCost(f);
+  if(state.psi<cost)return showToast("❌ Не хватает Пси: нужно "+fmt(cost));
+  state.psi-=cost;state.alliances[id]=l+1;
+  showToast("🤝 Союз с «"+f.name+"» укреплён: уровень "+(l+1)+" из "+ALLY_MAX+"!");
+  renderTab();updateUI();
+}
+
 function fmt(n){if(n==null||isNaN(n))return"0";if(!isFinite(n))return"∞";if(n<0)return"−"+fmt(-n);if(n<1000)return Math.floor(n).toLocaleString("ru-RU");const s=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg"];const e=Math.floor(Math.log10(Math.abs(n))),t=Math.floor(e/3);return t<s.length?(n/Math.pow(10,t*3)).toFixed(2)+s[t]:(n/Math.pow(10,e)).toFixed(2)+"e"+e}
 function getItemCost(item,lvl){const v=item.baseCost*Math.pow(item.mult,lvl);return isFinite(v)?Math.floor(v):Number.MAX_VALUE}
 
@@ -343,25 +392,27 @@ function getStats(){
   ARMOR.forEach(r=>{cps+=r.cps*(state.levels[r.id]||0)});
   ARTIFACTS.forEach(a=>{art+=a.bonus*(state.levels[a.id]||0)});
   const p1=state.perks.p1||0,p2=state.perks.p2||0,p3=state.perks.p3||0,ach=Object.keys(state.achievements).length;
+  art*=(1+allyLvl("science")*.05);
   const antMult=state.antennaLevel>0?Math.pow(10,Math.min(250,state.antennaLevel-1)):1;
-  let gm=(1+art)*(1+state.shards*.15)*(1+p1*.25)*(1+ach*.05)*antMult;
+  let gm=(1+art)*(1+state.shards*.15)*(1+p1*.25)*(1+ach*.05)*antMult*(1+collMult())*(1+allyGlobal());
   activeBuffs.forEach(b=>{gm*=b.mult});
   if(antennaPulseTimer>0)gm*=(3.5+(state.antennaLevel-1)*1.5);
-  return{cpc:cpc*(1+p2*.4)*gm,cps:cps*(1+p3*.4)*gm,globalMult:gm};
+  return{cpc:cpc*(1+p2*.4)*(1+allyLvl("dolg")*.04)*gm,cps:cps*(1+p3*.4)*(1+allyLvl("svoboda")*.04)*gm,globalMult:gm};
 }
 
 function safeAddPsi(a){if(!isFinite(a)||a<=0)return;state.psi=isFinite(state.psi+a)?state.psi+a:1e300;state.cycleEarned=isFinite(state.cycleEarned+a)?state.cycleEarned+a:1e300}
 
 function handleFighterClick(e){
-  const{cpc}=getStats();
+  let gain=getStats().cpc,crit=false;
+  if(Math.random()<allyLvl("mercs")*.01){gain*=10;crit=true}
   const neg=!!state.psiNegative;
-  if(neg){if(isFinite(state.psi-cpc))state.psi-=cpc;if(isFinite(state.cycleEarned-cpc))state.cycleEarned-=cpc}
-  else safeAddPsi(cpc);
-  state.totalClicks++;
+  if(neg){if(isFinite(state.psi-gain))state.psi-=gain;if(isFinite(state.cycleEarned-gain))state.cycleEarned-=gain}
+  else safeAddPsi(gain);
+  state.totalClicks++;tryCollect(.002);
   try{dfBeep(700,.04,"triangle",.05);setTimeout(function(){dfBeep(420,.05,"triangle",.04)},35)}catch(e){}
   const el=document.createElement("div");el.className="float-text";
-  el.textContent=(neg?"−":"+")+fmt(cpc);
-  if(neg)el.style.color="#f87171";
+  el.textContent=(neg?"−":"+")+fmt(gain)+(crit?" ⚡КРИТ!":"");
+  if(neg)el.style.color="#f87171";else if(crit)el.style.color="#ffe27a";
   el.style.left=(e.clientX-15)+"px";el.style.top=(e.clientY-20)+"px";
   document.body.appendChild(el);setTimeout(()=>el.remove(),850);
   checkAchievements();updateUI();
@@ -443,10 +494,63 @@ function renderTab(){
     drawDetectorRadar();
     return;
   }
+  if(currentTab==="collections"){
+    let h=`<div class="det-box"><h3 style="color:#e8b13a">🎴 Коллекции группировок</h3>
+    <p style="font-size:.82rem;color:var(--muted)">Собирайте коллекционные вещи от 6 группировок Зоны. Каждый найденный предмет даёт постоянный бонус к доходу, а полный набор группировки — ещё +15%!</p>`;
+    COLLECTION_FACTIONS.forEach(f=>{
+      const items=COLLECTIBLES.filter(it=>it.f===f.id);
+      const owned=items.filter(it=>state.collections[it.id]).length;
+      const done=owned===items.length;
+      h+=`<div style="border:1px solid ${done?'#3fb96b':'var(--border)'};border-radius:10px;padding:10px;margin:10px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b style="font-size:.95rem">${f.icon} ${f.name}</b>
+          <span style="font-size:.78rem;color:${done?'var(--success)':'var(--muted)'}">${owned}/${items.length}${done?' ✅ +15%':''}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`;
+      items.forEach(it=>{
+        const got=!!state.collections[it.id];
+        const ri=RARITY_INFO[it.r];
+        h+=`<div title="${got?'Найдено':'Не найдено'} · ${ri.name}" style="min-width:104px;flex:1;border:1px solid ${got?ri.color:'var(--border)'};border-radius:8px;padding:7px 5px;text-align:center;opacity:${got?1:.35};background:${got?'rgba(255,255,255,.03)':'transparent'}">
+          <div style="font-size:1.6rem;line-height:1.2">${got?it.e:'❔'}</div>
+          <div style="font-size:.72rem;margin-top:4px;line-height:1.25">${it.name}</div>
+          <div style="font-size:.68rem;margin-top:3px;color:${got?ri.color:'var(--muted)'}">${got?'+'+Math.round(MULT_BY_RARITY[it.r]*100)+'%':ri.name}</div>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    });
+    h+=`<button class="btn-primary" onclick="startRaid()" style="width:100%">${(state.raidCd||0)>0?'⏳ Отряд в рейде: осталось '+Math.ceil(state.raidCd)+'с':'🚀 Поисковый рейд — 5 000 Пси'}</button>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:8px">Шансы найти предмет: клики по бойцу ~0.2%, убийства в Обороне ~2%, находка детектора «Велес» ~8%. Рейд гарантирует находку. Дубликат превращается в Пси-энергию!</p>
+    <p style="font-size:.8rem;color:var(--accent);margin-top:4px">Бонус коллекций сейчас: <b>+${Math.round(collMult()*100)}%</b> к доходу</p></div>`;
+    c.innerHTML=h;
+    return;
+  }
   if(currentTab==="defense"){
     c.innerHTML=`<div class="det-box"><h3 style="color:#e8b13a">🛡 ОБОРОНА МОНОЛИТА</h3><p style="font-size:.82rem;color:var(--muted)">Враги идут к бойцу со всех сторон — тапай по ним, и монолитовец отстреливает их трассерами! За каждого врага капает Пси-энергия, за артефакт — жирный бонус. Кто прорвался — отнимает ❤️ (всего 3). Волны каждые 20 секунд, враги крепче.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.84rem;font-weight:700"><span style="color:var(--gold)">⚡ <span id="df-score">0</span></span><span style="color:#7ef7ff">🏆 <span id="df-best">0</span></span><span id="df-hearts">❤️❤️❤️</span><span style="color:var(--muted)">Волна <span id="df-wave">1</span></span></div><div style="position:relative;max-width:380px;margin:0 auto"><canvas id="df-canvas" width="360" height="300" onclick="dfTap(event)" style="width:100%;display:block;border:1px solid #334155;border-radius:10px;background:#141a10;cursor:crosshair"></canvas><div id="df-banner" style="position:absolute;top:34%;left:0;right:0;text-align:center;color:#ffd98a;font-size:18px;font-weight:700;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none">ЗАЩИЩАЙ МОНОЛИТ!</div><div id="df-menu" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,10,6,.72);border-radius:10px;padding:10px"><div style="color:#e8f5c8;font-weight:700;text-align:center">🛡 ОБОРОНА МОНОЛИТА<br><span style="font-size:.78rem;font-weight:400;color:#b8cf8e">Отбивай Долг, Свободу, бандитов,<br>военных, ренегатов и наёмников!</span></div><button class="btn-primary" onclick="dfStart()">▶ В БОЙ</button></div><div id="df-over" style="position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,6,4,.8);border-radius:10px;padding:10px"><div style="color:#ff8a7a;font-weight:700;font-size:1.05rem">☠️ МОНОЛИТ ПАЛ</div><div style="font-size:.84rem;color:#e8e0c8;text-align:center">Очки: <b id="df-fscore">0</b><br>Рекорд: <b id="df-fbest">0</b><br>Пси за бой: <b id="df-fpsi" style="color:var(--success)">0</b></div><button class="btn-primary" onclick="dfStart()">🔄 ЕЩЁ РАЗ</button></div></div><div style="font-size:.8rem;color:var(--muted)">Отбито врагов всего: <b style="color:var(--success)">${state.defenseKills||0}</b> • Пси заработано в обороне: <b style="color:var(--success)">${fmt(state.defensePsiTotal||0)}</b></div></div>`;
     dfInit();
     return;
+  }
+  if(currentTab==="alliances"){
+    let h=`<div class="det-box"><h3 style="color:#e8b13a">🤝 Союзы с группировками</h3>
+    <p style="font-size:.82rem;color:var(--muted)">Подружитесь с группировками Зоны — они будут помогать! Каждый уровень союза даёт <b style="color:var(--accent)">+2% ко всему доходу</b> навсегда, а у каждой группировки есть свой особый бонус. Соберёте полный набор коллекции группировки (вкладка 🎴 Коллекции) — получите +1 уровень союза бесплатно!</p>`;
+    ALLIANCES.forEach(f=>{
+      const l=allyLvl(f.id),cost=allyCost(f),maxed=l>=ALLY_MAX;
+      const items=COLLECTIBLES.filter(it=>it.f===f.id);
+      const got=items.filter(it=>state.collections[it.id]).length;
+      const done=got===items.length;
+      let bar="";for(let i=0;i<ALLY_MAX;i++)bar+=i<l?"▮":"▯";
+      h+=`<div style="border:1px solid ${l>0?'#3fb96b':'var(--border)'};border-radius:10px;padding:10px;margin:10px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <b style="font-size:.95rem">${f.icon} ${f.name}</b>
+          <span style="font-size:.78rem;color:${l>0?'var(--success)':'var(--muted)'}">Уровень ${l}/${ALLY_MAX} ${bar}</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin:6px 0 2px">${f.spec}</p>
+        <p style="font-size:.72rem;color:var(--muted)">Набор коллекции: ${got}/${items.length}${done?' ✅':(maxed?'':' · за полный набор +1 уровень союза бесплатно')}</p>`;
+      if(maxed)h+=`<div style="margin-top:8px;font-size:.85rem;color:var(--success)">✅ Союз достиг вершины — группировка помогает по максимуму!</div>`;
+      else h+=`<button class="btn-primary" onclick="buyAlliance('${f.id}')" style="width:100%;margin-top:8px">${l===0?'🤝 Подружиться':'⬆ Укрепить союз до уровня '+(l+1)} — ${fmt(cost)} Пси</button>`;
+      h+=`</div>`;
+    });
+    h+=`<p style="font-size:.8rem;color:var(--accent);margin-top:6px">Суммарный бонус союзников сейчас: <b>+${Math.round(allyGlobal()*100)}%</b> ко всему доходу</p></div>`;
+    c.innerHTML=h;return;
   }
   if(currentTab==="calib"){
     c.innerHTML=`<div class="calib-box"><h3 style="color:var(--accent)">🛠 ПОЧИНКА И КАЛИБРОВКА ОРУЖИЯ</h3><p style="font-size:.84rem;color:var(--muted)">Оружие: <b style="color:#fff">${CALIB_WEAPONS[calibWeaponIdx]}</b><br>Остановите бегунок в зелёной зоне и получите <b style="color:var(--gold)">+2 500 Пси-энергии</b>!</p><div class="calib-track"><div class="calib-zone" style="left:${calibZoneStart}%;width:${calibZoneWidth}%"></div><div class="calib-cursor" id="calib-cursor" style="left:${calibPos}%"></div></div><button class="btn-primary" style="padding:11px" onclick="attemptCalibration()">🎯 ЗАФИКСИРОВАТЬ (+2 500 Пси)</button><div style="font-size:.8rem;color:var(--muted)">Починок выполнено: <b style="color:var(--success)">${state.repairsDone||0}</b></div></div>`;
@@ -517,8 +621,8 @@ function closeModal(id){document.getElementById(id).style.display="none"}
 function showToast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
 const STORAGE_KEYS=["monolith_clicker_v15","monolith_clicker_v13","monolith_clicker_v12","monolith_clicker_v11","monolith_clicker_v10","monolith_clicker_v9","monolith_clicker_v8","monolith_clicker_v7","monolith_clicker_v6","monolith_clicker_v5","monolith_clicker_v4","monolith_clicker_v3","monolith_clicker_save","monolithClickerSave"];
-function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];return true}
-function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V15!")}break}}catch(e){}}}}
+function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
+function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V22.0!")}break}}catch(e){}}}}
 function manualSave(){safeLS("s","monolith_clicker_v15",JSON.stringify(state));document.getElementById("save-status").textContent="Сохранено в "+new Date().toLocaleTimeString("ru-RU")}
 function exportSaveFile(){manualSave();const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="monolith_clicker_v15_save.json";a.click();URL.revokeObjectURL(u);showToast("Файл сохранения выгружен!")}
 function importSaveFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{if(migrateAndApply(JSON.parse(ev.target.result))){manualSave();checkAchievements();renderTab();updateUI();closeModal("save-modal");showToast("Сохранение загружено!")}}catch(err){showToast("❌ Ошибка файла!")}};r.readAsText(f)}
@@ -539,7 +643,7 @@ setInterval(()=>{
   }
 },33);
 
-setInterval(()=>{const dt=.1,{cps}=getStats();if(cps>0)safeAddPsi(cps*dt);activeBuffs.forEach(b=>b.remaining-=dt);activeBuffs=activeBuffs.filter(b=>b.remaining>0);if(antennaPulseTimer>0)antennaPulseTimer=Math.max(0,antennaPulseTimer-dt);if(state.antennaCooldown>0)state.antennaCooldown=Math.max(0,state.antennaCooldown-dt);checkAchievements();updateUI()},100);
+setInterval(()=>{const dt=.1,{cps}=getStats();if(cps>0)safeAddPsi(cps*dt);activeBuffs.forEach(b=>b.remaining-=dt);activeBuffs=activeBuffs.filter(b=>b.remaining>0);if(antennaPulseTimer>0)antennaPulseTimer=Math.max(0,antennaPulseTimer-dt);if(state.antennaCooldown>0)state.antennaCooldown=Math.max(0,state.antennaCooldown-dt);if(state.raidCd>0)state.raidCd=Math.max(0,state.raidCd-dt);checkAchievements();updateUI()},100);
 setInterval(()=>manualSave(),10000);
 setInterval(()=>{if(Math.random()<.45)spawnPsiSurge()},35000);
 
@@ -561,7 +665,7 @@ var DFACT=[
 ];
 var DFBOSS={name:'Грех',color:'#2b2b2b',hp:6,pts:100,speed:.22,size:20};
 function dfBeep(freq,dur,type,vol){try{if(!dfBeep.ctx)dfBeep.ctx=new(window.AudioContext||window.webkitAudioContext)();var o=dfBeep.ctx.createOscillator(),g=dfBeep.ctx.createGain();o.type=type||"square";o.frequency.value=freq;g.gain.value=vol||.05;o.connect(g);g.connect(dfBeep.ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,dfBeep.ctx.currentTime+dur);o.stop(dfBeep.ctx.currentTime+dur)}catch(e){}}
-function dfPsiKill(){const{cpc}=getStats();return Math.max(100,cpc*5)}
+function dfPsiKill(){const{cpc}=getStats();return Math.max(100,cpc*5)*(1+allyLvl("military")*.06)}
 function dfPsiArt(){const{cpc}=getStats();return Math.max(500,cpc*25)}
 function dfPsiWave(){const{cpc}=getStats();return Math.max(1000,cpc*50)}
 function dfInit(){
@@ -597,7 +701,7 @@ function dfShoot(tx,ty){var ang=Math.atan2(ty-dfPlayer.y,tx-dfPlayer.x);dfPlayer
 function dfTapEnemy(e){
   dfShoot(e.x,e.y);e.hp--;
   if(e.hp<=0){
-    dfScore+=e.f.pts;var k=dfPsiKill();dfRunPsi+=k;state.defensePsiTotal=(state.defensePsiTotal||0)+k;state.defenseKills=(state.defenseKills||0)+1;
+    dfScore+=e.f.pts;var k=dfPsiKill();dfRunPsi+=k;state.defensePsiTotal=(state.defensePsiTotal||0)+k;state.defenseKills=(state.defenseKills||0)+1;tryCollect(.02);
     safeAddPsi(k);dfFloat(e.x,e.y,"+"+e.f.pts,"#ffe27a");dfBurst(e.x,e.y,e.f.color);dfBeep(90,.15,"square",.06);
     dfEnemies.splice(dfEnemies.indexOf(e),1);dfUpdateHud();checkAchievements();updateUI();
   }else{dfFloat(e.x,e.y,"-1","#ffffff")}
