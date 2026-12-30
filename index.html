@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зов Монолита — Кликер V22.1</title>
+<title>Зов Монолита — Кликер V28.1</title>
 <script>
 window.__mlErrors=[];
 window.onerror=function(msg,src,line,col){
@@ -84,6 +84,12 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 #det-canvas{background:#07120e;border:2px solid #10b981;border-radius:12px;box-shadow:0 0 18px rgba(16,185,129,.22);max-width:100%;touch-action:none}
 .det-controls{display:grid;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;margin-top:4px}
 .det-controls button{padding:8px 0;font-size:1rem}
+
+.pcard{border:2px solid;border-radius:10px;padding:6px 4px;min-width:76px;text-align:center;cursor:pointer;transition:transform .15s;user-select:none}
+.pcard:hover{transform:translateY(-2px)}
+.pcard.unowned{opacity:.35;cursor:default}
+.pcard.sel{box-shadow:0 0 0 2px #facc15 inset}
+.card-slot{flex:1;min-width:70px;border:1px dashed #475569;border-radius:10px;min-height:74px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem}
 </style>
 </head>
 <body>
@@ -92,7 +98,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
 
 <header>
   <div class="title-block">
-    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V22.1</span>
+    <h1>☢ ЗОВ МОНОЛИТА</h1><span class="badge">V28.1</span>
     <span id="save-status" style="font-size:.75rem;color:var(--muted)">Автосохранение готово</span>
   </div>
   <div class="header-actions">
@@ -131,7 +137,7 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
         <path d="M85 92 Q110 84 135 92 L131 106 Q110 112 89 106 Z" fill="#38bdf8"/>
         <circle cx="110" cy="122" r="11" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
       </svg>
-      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">Нажимайте на бойца Монолита</div>
+      <div class="clicker-hint" style="font-size:.8rem;color:var(--muted);margin-top:4px">Нажимайте на бойца Монолита</div>
     </div>
     <div class="buff-bar" id="active-buffs"></div>
     <div class="antenna-box">
@@ -151,9 +157,9 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
       <button class="tab-btn" onclick="switchTab('weapons',this)">🔫 Оружие</button>
       <button class="tab-btn" onclick="switchTab('armor',this)">🛡 Броня</button>
       <button class="tab-btn" onclick="switchTab('food',this)">🥫 Провизия</button>
-      <button class="tab-btn" onclick="switchTab('detector',this)">🧭 Детектор</button>
-      <button class="tab-btn" onclick="switchTab('defense',this)">🛡 Оборона</button>
-      <button class="tab-btn" onclick="switchTab('collections',this)">🎴 Коллекции</button>
+      <button class="tab-btn" onclick="switchTab('detector',this)">🧭 Детектор</button><button class="tab-btn" onclick="switchTab('pda',this)">📟 КПК</button>
+      <button class="tab-btn" onclick="switchTab('raid',this)">🧪 Рейд X-16</button><button class="tab-btn" onclick="switchTab('defense',this)">🛡 Оборона</button>
+      <button class="tab-btn" onclick="switchTab('collections',this)">🎴 Коллекции</button><button class="tab-btn" onclick="switchTab('cards',this)">🃏 Карты</button>
       <button class="tab-btn" onclick="switchTab('alliances',this)">🤝 Союзы</button>
       <button class="tab-btn" onclick="switchTab('calib',this)">🛠 Калибровка</button>
       <button class="tab-btn" onclick="switchTab('prestige',this)">💎 Перерождение</button>
@@ -173,16 +179,17 @@ input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(-
     <ul>
       <li><b>Поиск артефактов:</b> Во вкладке «🧭 Детектор» управляйте бойцом (стрелками/WASD, кнопками или кликом по карте), обходите красные аномалии «Электра» и выходите на зелёный пеленг детектора «Велес».</li>
       <li><b>Калибровка оружия:</b> Поймайте зелёную зону во вкладке «🛠 Калибровка», чтобы сразу получить <b>+2 500 Пси-энергии</b>.</li>
+      <li><b>Рейд в X-16:</b> Во вкладке «🧪 Рейд X-16» пробивай 9 комнат мутантов и бей Контролёра. Жми «АТАКА» быстро — враги бьют в ответ каждые пару секунд. Побеждай — получай Пси, осколки и вещи для коллекций!</li>
       <li><b>Осколки Монолита:</b> Накопите минимум <b>100 000 Пси</b> за цикл и переродитесь во вкладке «💎 Перерождение» (+15% к доходу за осколок).</li>
-    </ul>
+    <li><b>⌨ Клавиатура:</b> Пробел или Enter — клик по бойцу Монолита; клавиши 1–9 и 0 — первые 10 вкладок; клавиши Q, E, R, T, Y, U, I — вкладки с 11-й по 17-ю; клавиши [ и ] — предыдущая/следующая вкладка. В детекторе стрелки и WASD работают как раньше.</li></ul>
     <button class="btn-primary" onclick="closeModal('help-modal')">Понятно</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="save-modal" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal">
-    <h2>💾 Сохранение и перенос (V1–V22.1)</h2>
-    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V22.1.</p>
+    <h2>💾 Сохранение и перенос (V1–V28.1)</h2>
+    <p>Автосохранение каждые 10 сек и автоматический перенос прогресса из версий V1–V26.2.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" onclick="manualSave()">💾 Сохранить</button>
       <button class="btn-psi" onclick="exportSaveFile()">⬇ Выгрузить (.json)</button>
@@ -200,7 +207,8 @@ var _memStore={};
 function safeLS(op,k,v){try{if(op==="g")return window.localStorage.getItem(k);if(op==="s")return window.localStorage.setItem(k,String(v));window.localStorage.removeItem(k)}catch(e){if(op==="g")return(k in _memStore)?_memStore[k]:null;if(op==="s"){_memStore[k]=String(v);return}delete _memStore[k]}}
 
 const RANKS=[{name:"Неофит Монолита",req:0},{name:"Послушник Саркофага",req:500},{name:"Боец отряда",req:5000},{name:"Страж Периметра",req:50000},{name:"Ветеран Припяти",req:500000},{name:"Мастер-фанатик",req:5000000},{name:"Хранитель Кристалла",req:50000000},{name:"Проповедник Исполнителя",req:500000000},{name:"Глас Монолита",req:5000000000},{name:"Абсолют Ноосферы",req:1e15}];
-const UPGRADES=[{id:"u1",name:"Молитва у алтаря",desc:"+1 к силе клика",baseCost:15,mult:1.15,cpc:1,cps:0},{id:"u2",name:"Пси-ретранслятор",desc:"+2 Пси/сек",baseCost:50,mult:1.16,cpc:0,cps:2},{id:"u3",name:"Концентрация фанатика",desc:"+6 к силе клика",baseCost:220,mult:1.17,cpc:6,cps:0},{id:"u4",name:"Полевой пси-маяк",desc:"+18 Пси/сек",baseCost:750,mult:1.18,cpc:0,cps:18},{id:"u5",name:"Резонанс Саркофага",desc:"+35 клик и +65 Пси/сек",baseCost:3200,mult:1.19,cpc:35,cps:65},{id:"u6",name:"Обелиск Зоны",desc:"+420 Пси/сек",baseCost:18000,mult:1.2,cpc:0,cps:420}];
+const MAX_ITEM_LVL=500;
+UPGRADES=[{id:"u1",name:"Молитва у алтаря",desc:"+1 к силе клика",baseCost:15,mult:1.15,cpc:1,cps:0},{id:"u2",name:"Пси-ретранслятор",desc:"+2 Пси/сек",baseCost:50,mult:1.16,cpc:0,cps:2},{id:"u3",name:"Концентрация фанатика",desc:"+6 к силе клика",baseCost:220,mult:1.17,cpc:6,cps:0},{id:"u4",name:"Полевой пси-маяк",desc:"+18 Пси/сек",baseCost:750,mult:1.18,cpc:0,cps:18},{id:"u5",name:"Резонанс Саркофага",desc:"+35 клик и +65 Пси/сек",baseCost:3200,mult:1.19,cpc:35,cps:65},{id:"u6",name:"Обелиск Зоны",desc:"+420 Пси/сек",baseCost:18000,mult:1.2,cpc:0,cps:420}];
 const ARTIFACTS=[{id:"a1",name:"Медуза",desc:"+10% к общему множителю",baseCost:400,mult:1.45,bonus:.1},{id:"a2",name:"Каменный цветок",desc:"+18% к общему множителю",baseCost:2500,mult:1.5,bonus:.18},{id:"a3",name:"Вспышка",desc:"+30% к общему множителю",baseCost:14000,mult:1.55,bonus:.3},{id:"a4",name:"Лунный свет",desc:"+50% к общему множителю",baseCost:75000,mult:1.6,bonus:.5},{id:"a5",name:"Душа",desc:"+80% к общему множителю",baseCost:400000,mult:1.65,bonus:.8},{id:"a6",name:"Золотая рыбка",desc:"+130% к общему множителю",baseCost:2200000,mult:1.7,bonus:1.3},{id:"a7",name:"Компас",desc:"+220% к общему множителю",baseCost:15000000,mult:1.75,bonus:2.2},{id:"a8",name:"Сердце Оазиса",desc:"+400% к общему множителю",baseCost:120000000,mult:1.8,bonus:4}];
 const WEAPONS=[{id:"w1",name:"АКС-74У",desc:"+4 к силе клика",baseCost:120,mult:1.25,cpc:4},{id:"w2",name:"АН-94 «Абакан»",desc:"+16 к силе клика",baseCost:850,mult:1.28,cpc:16},{id:"w3",name:"ТРс-301",desc:"+60 к силе клика",baseCost:4500,mult:1.3,cpc:60},{id:"w4",name:"Винтарь-ВС",desc:"+240 к силе клика",baseCost:24000,mult:1.32,cpc:240},{id:"w5",name:"ФТ-200М",desc:"+950 к силе клика",baseCost:130000,mult:1.35,cpc:950},{id:"w6",name:"РПГ-7у",desc:"+4 200 к силе клика",baseCost:750000,mult:1.38,cpc:4200},{id:"w7",name:"Гаусс-пушка",desc:"+22 000 к силе клика",baseCost:5000000,mult:1.42,cpc:22000}];
 const ARMOR=[{id:"r1",name:"Комбинезон Монолита",desc:"+8 Пси/сек",baseCost:200,mult:1.25,cps:8},{id:"r2",name:"Бронекостюм «Берилл-5М»",desc:"+35 Пси/сек",baseCost:1400,mult:1.28,cps:35},{id:"r3",name:"Комбинезон «СЕВА»",desc:"+150 Пси/сек",baseCost:8200,mult:1.3,cps:150},{id:"r4",name:"Бронекостюм «Булат»",desc:"+680 Пси/сек",baseCost:48000,mult:1.32,cps:680},{id:"r5",name:"Научный скафандр Монолита",desc:"+3 100 Пси/сек",baseCost:290000,mult:1.35,cps:3100},{id:"r6",name:"Экзоскелет Монолита",desc:"+16 500 Пси/сек",baseCost:1900000,mult:1.4,cps:16500}];
@@ -218,12 +226,12 @@ const PRESTIGE_PERKS=[{id:"p1",name:"Зов Саркофага",desc:"+25% к о
 const ACHIEVEMENTS=[{id:"ach1",name:"Первый шёпот",desc:"1 клик по бойцу",check:s=>s.totalClicks>=1},{id:"ach2",name:"Рвение неофита",desc:"250 кликов",check:s=>s.totalClicks>=250},{id:"ach3",name:"Тысяча ударов",desc:"1 000 кликов",check:s=>s.totalClicks>=1000},{id:"ach4",name:"Первая тысяча Пси",desc:"1 000 Пси за цикл",check:s=>s.cycleEarned>=1000},{id:"ach5",name:"Порог Исполнителя",desc:"100 000 Пси за цикл",check:s=>s.cycleEarned>=100000},{id:"ach6",name:"Миллионер Зоны",desc:"1 000 000 Пси за цикл",check:s=>s.cycleEarned>=1000000},{id:"ach7",name:"Охотник за артефактами",desc:"10 уровней артефактов",check:s=>sumLevels(s.levels,ARTIFACTS)>=10},{id:"ach8",name:"Арсенал Монолита",desc:"15 единиц оружия",check:s=>sumLevels(s.levels,WEAPONS)>=15},{id:"ach9",name:"Непробиваемая броня",desc:"15 комплектов брони",check:s=>sumLevels(s.levels,ARMOR)>=15},{id:"ach10",name:"Перерождённый",desc:"1 перерождение",check:s=>s.rebirths>=1},{id:"ach11",name:"Повелитель Выжигателя",desc:"Построить Антенну Выжигателя",check:s=>s.antennaLevel>=1},{id:"ach12",name:"Вкус S.T.A.L.K.E.R. 2",desc:"Выпить Non Stop Limited Edition",check:s=>s.drankLimited===true},{id:"ach13",name:"Мем Зоны: «Слышь, Монолит, дай бутерброд!»",desc:"Секретное! Съесть легендарный Бутерброд Меченого прямо у Монолита",check:s=>s.ateSandwich===true},{id:"ach14",name:"Оборона Монолита",desc:"Отбить 50 врагов в обороне Монолита",check:s=>(s.defenseKills||0)>=50}];
 
 const SECRET_REGISTRY={
-  "3355114477":{label:"🥪 Секретная еда: Бутерброд Меченого!",action:s=>{s.sandwichUnlocked=true;activateBuff("Бутерброд Меченого",10,60);s.ateSandwich=true}},
-  "7770000002":{label:"💫 УЛЬТРА-МЕГА-КОД: ВСЁ НА МАКСИМУМ!",action:s=>{UPGRADES.forEach(it=>s.levels[it.id]=500);ARTIFACTS.forEach(it=>s.levels[it.id]=500);WEAPONS.forEach(it=>s.levels[it.id]=500);ARMOR.forEach(it=>s.levels[it.id]=500);PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=250);s.antennaLevel=50;s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});s.psi=1e150;s.cycleEarned=Math.max(s.cycleEarned||0,1e150);s.shards=999999999;s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;s.ateSandwich=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});try{activateBuff("Бутерброд Меченого",10,60)}catch(e){}try{activateBuff("Non Stop Limited Edition",7.5,90)}catch(e){}activeBuffs=activeBuffs.slice(-2);antennaPulseTimer=0}}
+  "3355114477":{label:"🥪 Секретная еда: Бутерброд Меченого!",action:s=>{s.sandwichUnlocked=true;activateBuff("Бутерброд Меченого",10,60);s.ateSandwich=true;s.sandwichUntil=Date.now()+600000;refreshFighterLook()}},
+  "7770000002":{label:"💫 УЛЬТРА-МЕГА-КОД: ВСЁ НА МАКСИМУМ!",action:s=>{const M=500;UPGRADES.forEach(it=>s.levels[it.id]=Math.max(s.levels[it.id]||0,M));ARTIFACTS.forEach(it=>s.levels[it.id]=Math.max(s.levels[it.id]||0,M));WEAPONS.forEach(it=>s.levels[it.id]=Math.max(s.levels[it.id]||0,M));ARMOR.forEach(it=>s.levels[it.id]=Math.max(s.levels[it.id]||0,M));PRESTIGE_PERKS.forEach(it=>s.perks[it.id]=Math.max(s.perks[it.id]||0,M));s.antennaLevel=Math.max(s.antennaLevel||0,50);s.antennaCooldown=0;(COLLECTIBLES||[]).forEach(it=>{s.collections=s.collections||{};s.collections[it.id]=true});(ALLIANCES||[]).forEach(f=>{s.alliances=s.alliances||{};s.alliances[f.id]=5});CARDS_ALL.forEach(x=>{s.cards=s.cards||{};s.cards[x.id]=(s.cards[x.id]||0)+1});CARD_MULTS.forEach(m=>{s.cardMults=s.cardMults||{};s.cardMults[m.id]=true});s.psi=Math.max(s.psi||0,1e150);s.cycleEarned=Math.max(s.cycleEarned||0,1e150);s.shards=Math.max(s.shards||0,999999999);s.rebirths=Math.max(s.rebirths||0,100);s.psiNegative=false;s.sandwichUnlocked=true;s.drankLimited=true;ACHIEVEMENTS.forEach(a=>{s.achievements[a.id]=true});try{activateBuff("Non Stop Limited Edition",7.5,90)}catch(e){}activeBuffs=activeBuffs.slice(-2);antennaPulseTimer=0}}
 };
 function codeSignature(str){return({SANDWICH:"3355114477",BUTERBROD:"3355114477",MECHENYY:"3355114477",ULTRAMEGA:"7770000002",MEGAULTRA:"7770000002",ULTRAMAX:"7770000002"})[str]||null}
 
-function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0}}
+function defaultState(){return{version:14,psi:0,cycleEarned:0,totalClicks:0,shards:0,rebirths:0,levels:{},perks:{},achievements:{},antennaLevel:0,antennaCooldown:0,drankLimited:false,unlockedSecrets:[],repairsDone:0,artifactsScanned:0,sandwichUnlocked:false,ateSandwich:false,sandwichUntil:0,psiNegative:false,records:{maxPsi:0,maxCpc:0,maxCps:0,maxCycle:0},defenseRuns:[],collections:{},alliances:{},raidCd:0,raidDepth:0,raidRuns:0,cards:{},cardMults:{},cardDeck:[],equippedMults:[],cardWins:0,currentLocation:"base"}}
 let state=defaultState(),activeBuffs=[],antennaPulseTimer=0,currentTab="upgrades";
 let calibPos=0,calibDir=1,calibZoneStart=38,calibZoneWidth=24,calibWeaponIdx=0;
 const CALIB_WEAPONS=["Гаусс-пушка «Изделие №62»","Винтарь-ВС Монолита","ФТ-200М с ПСО-1","АН-94 «Абакан»","РПГ-7у"];
@@ -316,7 +324,7 @@ window.addEventListener("keydown",e=>{
 function sumLevels(o,a){return a.reduce((acc,i)=>acc+(o[i.id]||0),0)}
 
 // ================== КОЛЛЕКЦИИ ГРУППИРОВОК (V21.0) ==================
-const COLLECTION_FACTIONS=[{id:"dolg",name:"Долг",icon:"🛡"},{id:"svoboda",name:"Свобода",icon:"🌿"},{id:"mercs",name:"Наёмники",icon:"🎯"},{id:"bandits",name:"Бандиты",icon:"💀"},{id:"military",name:"Военные",icon:"🎖"},{id:"science",name:"Учёные",icon:"🧪"}];
+const COLLECTION_FACTIONS=[{id:"dolg",name:"Долг",icon:"🛡"},{id:"svoboda",name:"Свобода",icon:"🌿"},{id:"mercs",name:"Наёмники",icon:"🎯"},{id:"bandits",name:"Бандиты",icon:"💀"},{id:"military",name:"Военные",icon:"🎖"},{id:"science",name:"Учёные",icon:"🧪"},{id:"monolith",name:"Монолит",icon:"⬛"}];
 const RARITY_INFO=[{name:"Обычный",color:"#94a3b8"},{name:"Редкий",color:"#38bdf8"},{name:"Эпический",color:"#a855f7"},{name:"Легендарный",color:"#facc15"}];
 const COLLECTIBLES=[
  
@@ -325,7 +333,8 @@ const COLLECTIBLES=[
  {id:"n1",f:"mercs",name:"Прицел наёмника",e:"🎯",r:0},{id:"n2",f:"mercs",name:"Аптечка «Хиро»",e:"🩹",r:1},{id:"n3",f:"mercs",name:"Контракт наёмника",e:"🖊",r:2},{id:"n4",f:"mercs",name:"Тайник Клыка",e:"🗺",r:3},
  {id:"b1",f:"bandits",name:"Тушёнка бандитов",e:"🥫",r:0},{id:"b2",f:"bandits",name:"Пачка денег Зоны",e:"💵",r:1},{id:"b3",f:"bandits",name:"Кубик судьбы",e:"🎲",r:2},{id:"b4",f:"bandits",name:"Корона шайки",e:"👑",r:3},
  {id:"v1",f:"military",name:"Погон полковника",e:"🎖",r:0},{id:"v2",f:"military",name:"Рация «Тополь»",e:"📡",r:1},{id:"v3",f:"military",name:"Каска Логинова",e:"🪖",r:2},{id:"v4",f:"military",name:"Чип военного ИИ",e:"🛰",r:3},
- {id:"u1c",f:"science",name:"Проба Зоны",e:"🧪",r:0},{id:"u2c",f:"science",name:"Журнал Сахарова",e:"📓",r:1},{id:"u3c",f:"science",name:"Скрин ноосферы",e:"🛸",r:2},{id:"u4c",f:"science",name:"Артефакт «Калькулятор»",e:"🖥",r:3}
+ {id:"u1c",f:"science",name:"Проба Зоны",e:"🧪",r:0},{id:"u2c",f:"science",name:"Журнал Сахарова",e:"📓",r:1},{id:"u3c",f:"science",name:"Скрин ноосферы",e:"🛸",r:2},{id:"u4c",f:"science",name:"Артефакт «Калькулятор»",e:"🖥",r:3},
+ {id:"m1",f:"monolith",name:"Осколок Монолита",e:"⬛",r:0},{id:"m2",f:"monolith",name:"Пси-кристалл",e:"💠",r:1},{id:"m3",f:"monolith",name:"Голос Монолита (запись)",e:"📣",r:2},{id:"m4",f:"monolith",name:"Копьё Выжигателя",e:"🔱",r:3}
 ];
 const MULT_BY_RARITY=[.03,.06,.10,.20];
 function collMult(){let m=0;COLLECTIBLES.forEach(it=>{if(state.collections[it.id])m+=MULT_BY_RARITY[it.r]});COLLECTION_FACTIONS.forEach(f=>{if(COLLECTIBLES.filter(it=>it.f===f.id).every(it=>state.collections[it.id]))m+=.15});return m}
@@ -337,7 +346,7 @@ function tryCollect(chance){
   if(!pool.length){const{cpc,cps}=getStats();safeAddPsi(Math.max(1000,cpc*20+cps*30)*(1+allyLvl("bandits")*.08));return}
   const rar=rollRarity(),sub=pool.filter(it=>it.r===rar);
   const pick=sub.length?sub[Math.floor(Math.random()*sub.length)]:pool[Math.floor(Math.random()*pool.length)];
-  state.collections[pick.id]=true;
+  state.collections[pick.id]=true;if(Math.random()<.5)tryDropCard(pick.f);
   const fac=COLLECTION_FACTIONS.find(x=>x.id===pick.f);
   if(fac&&COLLECTIBLES.filter(it=>it.f===fac.id).every(it=>state.collections[it.id])){
     if(allyLvl(fac.id)<ALLY_MAX){state.alliances[fac.id]=allyLvl(fac.id)+1;showToast("🤝 Полный набор «"+fac.name+"»! Уровень союза: "+state.alliances[fac.id])}
@@ -358,7 +367,8 @@ const ALLIANCES=[
  {id:"mercs",name:"Наёмники",icon:"🎯",base:2000,spec:"Наёмники научили меткости: +1% шанс крит-клика ×10 за уровень"},
  {id:"bandits",name:"Бандиты",icon:"💀",base:800,spec:"Бандиты делятся добычей: +8% к Пси с рейдов и дубликатов за уровень"},
  {id:"military",name:"Военные",icon:"🎖",base:2000,spec:"Военные защищают Зону: +6% к Пси за убийства в Обороне за уровень"},
- {id:"science",name:"Учёные",icon:"🧪",base:1500,spec:"Учёные улучшают детектор: +5% к бонусу артефактов за уровень"}];
+ {id:"science",name:"Учёные",icon:"🧪",base:1500,spec:"Учёные улучшают детектор: +5% к бонусу артефактов за уровень"},
+ {id:"monolith",name:"Монолит",icon:"⬛",base:3000,spec:"Монолит шепчет мощь: +4% к силе колоды карт за уровень"}];
 const ALLY_MAX=5;
 function allyLvl(id){return (state.alliances&&state.alliances[id])||0}
 function allyCost(f){return Math.floor(f.base*Math.pow(2.2,allyLvl(f.id)))}
@@ -394,13 +404,17 @@ function getStats(){
 
 function safeAddPsi(a){if(!isFinite(a)||a<=0)return;state.psi=isFinite(state.psi+a)?state.psi+a:1e300;state.cycleEarned=isFinite(state.cycleEarned+a)?state.cycleEarned+a:1e300}
 
+var fighterSandwichMode=false;
+var FIGHTER_DEFAULT_INNER=null;
+function sandwichInner(){return '<circle cx="110" cy="115" r="98" fill="url(#aura)"/><ellipse cx="110" cy="150" rx="92" ry="40" fill="#b45309" stroke="#7c2d12" stroke-width="4"/><path d="M20 140 C20 96, 45 78, 110 78 C175 78, 200 96, 200 140 C200 158, 180 168, 110 168 C40 168, 20 158, 20 140 Z" fill="#d97706" stroke="#7c2d12" stroke-width="4"/><path d="M30 138 C30 104, 52 90, 110 90 C168 90, 190 104, 190 138 C190 152, 172 158, 110 158 C48 158, 30 152, 30 138 Z" fill="#fbbf24"/><path d="M42 132 C46 112, 66 102, 110 102 C154 102, 174 112, 178 132 C164 140, 56 140, 42 132 Z" fill="#fef3c7"/><ellipse cx="110" cy="118" rx="40" ry="14" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/><ellipse cx="96" cy="114" rx="12" ry="5" fill="#fffbeb" opacity=".85"/><ellipse cx="128" cy="120" rx="8" ry="4" fill="#fffbeb" opacity=".6"/><text x="110" y="196" text-anchor="middle" font-size="13" fill="#fde68a" font-weight="bold">Слышь, Монолит, дай бутерброд!</text>';}
+function refreshFighterLook(){const svg=document.getElementById("monolith-fighter");if(!svg)return;const wantSandwich=Date.now()<(state.sandwichUntil||0);if(wantSandwich===fighterSandwichMode)return;if(!FIGHTER_DEFAULT_INNER)FIGHTER_DEFAULT_INNER=svg.innerHTML;fighterSandwichMode=wantSandwich;svg.innerHTML=wantSandwich?sandwichInner():FIGHTER_DEFAULT_INNER;var hint=svg.parentElement.querySelector(".clicker-hint");if(hint)hint.textContent=wantSandwich?"🥪 Бутерброд ждёт твоих кликов (ещё "+Math.max(0,Math.ceil(((state.sandwichUntil||0)-Date.now())/1000))+" сек)":locHintText();}
 function handleFighterClick(e){
-  let gain=getStats().cpc,crit=false;
+  let gain=getStats().cpc*curLoc().mult,crit=false;
   if(Math.random()<allyLvl("mercs")*.01){gain*=10;crit=true}
   const neg=!!state.psiNegative;
   if(neg){if(isFinite(state.psi-gain))state.psi-=gain;if(isFinite(state.cycleEarned-gain))state.cycleEarned-=gain}
   else safeAddPsi(gain);
-  state.totalClicks++;tryCollect(.002);
+  state.totalClicks++;tryCollect(.002);locLootTick();
   try{dfBeep(700,.04,"triangle",.05);setTimeout(function(){dfBeep(420,.05,"triangle",.04)},35)}catch(e){}
   const el=document.createElement("div");el.className="float-text";
   el.textContent=(neg?"−":"+")+fmt(gain)+(crit?" ⚡КРИТ!":"");
@@ -410,8 +424,28 @@ function handleFighterClick(e){
   checkAchievements();updateUI();
 }
 
+
+// --- 📟 КПК: карты локаций Зоны ---
+const LOCATIONS=[
+ {id:"base",name:"Кордон — База",icon:"🏕️",danger:"Безопасно",mult:1,loot:0,tint:"radial-gradient(circle,rgba(56,189,248,.12) 0%,transparent 70%)",desc:"Родная база. Стандартный доход за клики, без сюрпризов.",lootMsg:""},
+ {id:"radar",name:"Радар",icon:"📡",danger:"Средняя",mult:1.5,loot:.006,tint:"radial-gradient(circle,rgba(34,197,94,.16) 0%,transparent 70%)",desc:"Пси-излучение усиливает каждый клик. Иногда ловишь сигналы с координатами тайников.",lootMsg:"📡 Пойман сигнал: +{v} Пси"},
+ {id:"svalka",name:"Свалка",icon:"🧰",danger:"Низкая",mult:1.2,loot:.012,tint:"radial-gradient(circle,rgba(245,158,11,.16) 0%,transparent 70%)",desc:"Клик слабее, но в горах железа часто прячутся припасы.",lootMsg:"🧰 В железке нашёл припасы: +{v} Пси"},
+ {id:"red_forest",name:"Рыжий лес",icon:"🍂",danger:"Высокая",mult:2,loot:.008,tint:"radial-gradient(circle,rgba(217,119,6,.18) 0%,transparent 70%)",desc:"Мёртвые деревья и ржавые багги. Доход ×2, находки редкие, но ценные.",lootMsg:"🍂 В буреломе блеснул тайник: +{v} Пси"},
+ {id:"dark_valley",name:"Тёмная долина",icon:"🏰",danger:"Очень высокая",mult:3,loot:.006,tint:"radial-gradient(circle,rgba(139,92,246,.18) 0%,transparent 70%)",desc:"Логово бандитов. Доход ×3, а в трофеях — чужие схроны.",lootMsg:"🏰 Обчистил схрон бандитов: +{v} Пси"},
+ {id:"aes",name:"ЧАЭС — Реактор",icon:"☢️",danger:"Экстремальная",mult:5,loot:.005,tint:"radial-gradient(circle,rgba(239,68,68,.2) 0%,transparent 70%)",desc:"Сердце Зоны. Доход ×5, пси-фон жжёт детекторы.",lootMsg:"☢️ Снял заряд с артефакта: +{v} Пси"}
+];
+function locById(id){return LOCATIONS.find(l=>l.id===id)||LOCATIONS[0]}
+function curLoc(){return locById(state.currentLocation)}
+function locHintText(){const l=curLoc();return (l.id==="base"?"Нажимайте на бойца Монолита":"📍 "+l.name+": нажимайте на бойца Монолита")}
+function applyLocationLook(){const area=document.querySelector(".clicker-area");if(area)area.style.background=curLoc().tint;const hint=document.querySelector(".clicker-hint");if(hint)hint.textContent=locHintText()}
+function travelTo(id){if(state.currentLocation===id)return;state.currentLocation=id;applyLocationLook();const l=curLoc();showToast(l.icon+" Переход: "+l.name+" — ×"+l.mult+" за клик");checkAchievements();if(currentTab==="pda")renderTab();updateUI()}
+function locLootTick(){const l=curLoc();if(!l.loot||Math.random()>=l.loot)return;const v=Math.max(500,getStats().cpc*15);safeAddPsi(v);showToast(l.lootMsg.replace("{v}",fmt(v)))}
+function renderPdaTab(){const c=document.getElementById("tab-content");let html='<h3>📟 КПК — Карта Зоны</h3><p style="color:var(--muted);font-size:.82rem">Карты локаций: выбирай место — и кликаешь уже там. Дальше — больше Пси за клик и шанс находок прямо при кликах. Локация сохраняется в сейв.</p><div class="items-list">';LOCATIONS.forEach(l=>{const here=l.id===state.currentLocation;html+='<div class="card'+(here?" unlocked":"")+'"><div class="card-header"><span class="card-title">'+l.icon+" "+l.name+'</span><span class="card-lvl">'+(here?"ВЫ ЗДЕСЬ":"×"+l.mult)+'</span></div><div class="card-desc">'+l.desc+'<br>Опасность: '+l.danger+' • Бонус: ×'+l.mult+' за клик'+(l.loot?' • Шанс находки: '+Math.round(l.loot*100)+'% за клик':'')+'</div><div class="card-footer">'+(here?'<span style="color:var(--success);font-weight:700">Текущая локация</span>':'<button class="btn-primary" onclick="travelTo(\''+l.id+'\')">ПЕРЕЙТИ</button>')+'</div></div>'});html+="</div>";c.innerHTML=html}
+window.addEventListener("load",function(){try{applyLocationLook()}catch(e){}});
+
 function buyItem(id,list){
   const item=list.find(x=>x.id===id),lvl=state.levels[id]||0,cost=getItemCost(item,lvl);
+  if(lvl>=MAX_ITEM_LVL){showToast("⛔ Максимальный уровень (500)");return}
   if(state.psi>=cost){
     state.psi-=cost;state.levels[id]=lvl+1;
     const lvlEl=document.getElementById("lvl-"+id),costEl=document.getElementById("cost-"+id);
@@ -469,10 +503,142 @@ function checkAchievements(){
   if(n&&currentTab==="achievements")renderTab();
 }
 
+
+/* === РЕЙД В ЛАБОРАТОРИЮ X-16 (V26.2) === */
+let raid=null,raidTimer=null;
+const RAID_ENEMIES=[{n:"Зомбированный",e:"🧟"},{n:"Снорк",e:"🦎"},{n:"Псевдопёс",e:"🐕"},{n:"Кровосос",e:"🦑"},{n:"Бюрер",e:"🧠"}];
+const RAID_BOSS={n:"Контролёр X-16",e:"👁️"};
+function raidLogMsg(m){if(raid){raid.log.unshift(m);if(raid.log.length>6)raid.log.pop()}const el=document.getElementById("raid-log");if(el)el.innerHTML=(raid?raid.log:[]).map(s=>"<div>"+s+"</div>").join("")}
+function playerMaxHP(){const al=ARMOR.reduce((s,a)=>s+(state.levels[a.id]||0),0);return 100+Math.min(400,al*2)}
+function raidEntryCost(){const{cpc,cps}=getStats();return Math.max(2000,Math.floor(cpc*5+cps*3))*(1+(state.raidDepth||0))}
+function raidReady(){return !state.raidCd||Date.now()>=state.raidCd}
+function raidCdLeft(){return state.raidCd?Math.max(0,Math.ceil((state.raidCd-Date.now())/1000)):0}
+function startRaid(){
+  if(raid)return;
+  if(!raidReady()){showToast("⏳ Эвакуация в полной готовности: кулдаун ещё "+raidCdLeft()+" с");return}
+  const cost=raidEntryCost();
+  if(state.psi<cost){showToast("❌ Не хватает Пси на снаряжение: нужно "+fmt(cost));return}
+  state.psi-=cost;state.raidRuns=(state.raidRuns||0)+1;
+  raid={room:1,log:[],impulse:false,eAcc:0};
+  raid.maxhp=playerMaxHP();raid.hp=raid.maxhp;
+  spawnRoom();
+  raidTimer=setInterval(raidTick,100);
+  raidLogMsg("🚪 Шлюз X-16 открыт. Удачи, боец!");
+  renderTab();updateUI();
+}
+function spawnRoom(){
+  const isBoss=raid.room>=10;
+  const{cpc,cps}=getStats();
+  const mult=(1+raid.room*0.12)*(1+(state.raidDepth||0)*0.35);
+  let hp=Math.max(150,cpc*2.5+cps*4)*mult;
+  if(isBoss)hp*=4.5;
+  raid.ehp=hp;raid.maxehp=hp;raid.boss=isBoss;raid.eAcc=0;
+  raid.enemy=isBoss?RAID_BOSS:RAID_ENEMIES[Math.floor(Math.random()*RAID_ENEMIES.length)];
+}
+function raidTick(){if(!raid)return;raid.eAcc+=0.1;if(raid.eAcc>=(raid.boss?1.9:2.6)){raid.eAcc=0;raidEnemyHit()}}
+function raidEnemyHit(){
+  if(!raid)return;
+  const dmg=raid.maxhp/(6+Math.min(10,state.raidDepth||0))*(raid.boss?1.6:1);
+  raid.hp-=dmg;
+  raidLogMsg(raid.enemy.e+" "+raid.enemy.n+" бьёт тебя: −"+Math.ceil(dmg)+" HP");
+  if(raid.hp<=0)endRaid(false);else updateRaidUI();
+}
+function raidAttack(){
+  if(!raid)return;
+  const{cpc}=getStats();
+  const dmg=cpc*(0.85+Math.random()*0.3);
+  raid.ehp-=dmg;
+  if(raid.ehp<=0)clearRoom();else updateRaidUI();
+}
+function raidImpulse(){
+  if(!raid||raid.impulse)return;
+  raid.impulse=true;
+  const{cpc}=getStats();
+  raid.ehp-=cpc*10;
+  raidLogMsg("⚡ ПСИ-ИМПУЛЬС! Урон ×10!");
+  if(raid.ehp<=0)clearRoom();else updateRaidUI();
+}
+function roomReward(){const{cpc,cps}=getStats();let r=Math.max(2500,cpc*12+cps*8)*(1+(state.raidDepth||0)*0.3);if(raid.boss)r*=3;return Math.floor(r)}
+function clearRoom(){
+  const rew=roomReward();
+  safeAddPsi(rew);state.cycleEarned=(state.cycleEarned||0)+rew;
+  raidLogMsg("✅ "+raid.enemy.n+" повержен! +"+fmt(rew)+" Пси");
+  tryCollect(raid.boss?1:0.22);
+  if(raid.boss){state.shards=(state.shards||0)+2;endRaid(true);return}
+  raid.room++;
+  raid.hp=Math.min(raid.maxhp,raid.hp+raid.maxhp*0.3);
+  spawnRoom();updateRaidUI();
+}
+function endRaid(win){
+  clearInterval(raidTimer);raidTimer=null;
+  if(win){
+    state.raidDepth=(state.raidDepth||0)+1;
+    raidLogMsg("🏆 РЕЙД ЗАВЕРШЁН! Глубина: "+state.raidDepth);
+    showToast("🏆 Рейд X-16 пройден! Глубина: "+state.raidDepth+". Награды стали щедрее!");
+  } else {
+    raidLogMsg("☠️ Ты выведен из лаборатории...");
+    showToast("☠️ Рейд провален — но добыча осталась у тебя");
+  }
+  state.raidCd=Date.now()+60000;
+  raid=null;renderTab();updateUI();
+}
+function updateRaidUI(){
+  if(!raid)return;
+  const eh=document.getElementById("raid-ehp"),ph=document.getElementById("raid-hp"),rn=document.getElementById("raid-room"),en=document.getElementById("raid-ename"),ee=document.getElementById("raid-eemoji");
+  if(eh)eh.style.width=Math.max(0,Math.min(100,raid.ehp/raid.maxehp*100))+"%";
+  if(ph)ph.style.width=Math.max(0,Math.min(100,raid.hp/raid.maxhp*100))+"%";
+  if(rn)rn.textContent=raid.room;
+  if(en)en.textContent=raid.enemy.n;
+  if(ee)ee.textContent=raid.enemy.e;
+}
+function renderRaidTab(){
+  const c=document.getElementById("tab-content");
+  const cost=raidEntryCost();
+  let h=`<div class="det-box"><h3 style="color:#a78bfa">🧪 РЕЙД В ЛАБОРАТОРИЮ X-16</h3>
+  <p style="font-size:.82rem;color:var(--muted)">Секретная лаборатория полна мутантов. Пробей 9 комнат и выйди на Контролёра X-16! Враги атакуют сами, если медлить. Жми «АТАКА» и не подпускай их близко.</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-bottom:10px">
+    <span>🏋 Глубина: <b style="color:#a78bfa">${state.raidDepth||0}</b></span>
+    <span>🚪 Рейдов: <b style="color:#38bdf8">${state.raidRuns||0}</b></span>
+  </div>`;
+  if(raid){
+    h+=`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(167,139,250,.06)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <b>Комната <span id="raid-room">${raid.room}</span>/10</b>
+        <span style="color:var(--muted);font-size:.8rem">${raid.boss?"БОСС!":"мутанты"}</span>
+      </div>
+      <div style="text-align:center;font-size:3rem;margin:6px 0" id="raid-eemoji">${raid.enemy.e}</div>
+      <div style="text-align:center;font-weight:700" id="raid-ename">${raid.enemy.n}</div>
+      <div style="margin:8px 0 4px;font-size:.8rem;color:var(--muted)">Здоровье врага</div>
+      <div style="height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden"><div id="raid-ehp" style="height:100%;background:linear-gradient(90deg,#ef4444,#f97316);width:100%;transition:width .15s"></div></div>
+      <div style="margin:10px 0 4px;font-size:.8rem;color:var(--muted)">Твоё здоровье</div>
+      <div style="height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden"><div id="raid-hp" style="height:100%;background:linear-gradient(90deg,#10b981,#34d399);width:100%;transition:width .15s"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="raidAttack()">💥 АТАКА</button>
+        <button class="btn-psi" onclick="raidImpulse()" ${raid.impulse?'disabled':''}>⚡ Пси-импульс</button>
+      </div>
+      <div id="raid-log" style="margin-top:10px;font-size:.8rem;min-height:70px;max-height:120px;overflow-y:auto;color:var(--muted)">${raid.log.map(s=>"<div>"+s+"</div>").join("")}</div>
+    </div>`;
+  } else {
+    h+=`<div style="border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">`;
+    if(raidReady()){
+      h+=`<p style="font-size:.86rem;color:var(--muted)">Снаряжение для рейда: <b style="color:var(--gold)">${fmt(cost)} Пси</b></p>
+      <button class="btn-primary" style="margin-top:8px" onclick="startRaid()">🚪 НАЧАТЬ РЕЙД</button>`;
+    } else {
+      h+=`<p style="font-size:.9rem;color:var(--warning)">⏳ Отдых после рейда: ещё ${raidCdLeft()} с</p>`;
+    }
+    h+=`</div><div style="margin-top:10px;font-size:.8rem;color:var(--muted)">💡 Подсказка: чем больше твоя сила клика — тем быстрее падают мутанты. Полная коллекция союзников усиливает награды!</div>`;
+  }
+  h+=`</div>`;
+  c.innerHTML=h;
+}
+
 function switchTab(tab,btn){currentTab=tab;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");renderTab();refreshButtonsState()}
 
 function renderTab(){
   const c=document.getElementById("tab-content");
+  if(currentTab==="raid")return renderRaidTab();
+  if(currentTab==="cards")return renderCardsTab();
+  if(currentTab==="pda")return renderPdaTab();
   if(currentTab==="upgrades")return renderList(c,UPGRADES,"UPGRADES");
   if(currentTab==="artifacts")return renderList(c,ARTIFACTS,"ARTIFACTS");
   if(currentTab==="weapons")return renderList(c,WEAPONS,"WEAPONS");
@@ -488,7 +654,7 @@ function renderTab(){
   }
   if(currentTab==="collections"){
     let h=`<div class="det-box"><h3 style="color:#e8b13a">🎴 Коллекции группировок</h3>
-    <p style="font-size:.82rem;color:var(--muted)">Собирайте коллекционные вещи от 6 группировок Зоны. Каждый найденный предмет даёт постоянный бонус к доходу, а полный набор группировки — ещё +15%!</p>`;
+    <p style="font-size:.82rem;color:var(--muted)">Собирайте коллекционные вещи от 7 группировок Зоны. Каждый найденный предмет даёт постоянный бонус к доходу, а полный набор группировки — ещё +15%!</p>`;
     COLLECTION_FACTIONS.forEach(f=>{
       const items=COLLECTIBLES.filter(it=>it.f===f.id);
       const owned=items.filter(it=>state.collections[it.id]).length;
@@ -572,13 +738,13 @@ function renderTab(){
 }
 
 function renderList(c,list,arrName){
-  c.innerHTML='<div class="items-list">'+list.map(i=>{const l=state.levels[i.id]||0,cost=getItemCost(i,l);return`<div class="card"><div><div class="card-header"><span class="card-title">${i.name}</span><span class="card-lvl" id="lvl-${i.id}">Ур. ${l}</span></div><div class="card-desc">${i.desc}</div></div><div class="card-footer"><span class="price" id="cost-${i.id}">${fmt(cost)} Пси</span><button id="buy-${i.id}" class="btn-primary" onclick="buyItem('${i.id}',${arrName})">Купить</button></div></div>`}).join("")+'</div>';
+  c.innerHTML='<div class="items-list">'+list.map(i=>{const l=state.levels[i.id]||0,cost=getItemCost(i,l);return`<div class="card"><div><div class="card-header"><span class="card-title">${i.name}</span><span class="card-lvl" id="lvl-${i.id}">Ур. ${l}</span></div><div class="card-desc">${i.desc}</div></div><div class="card-footer"><span class="price" id="cost-${i.id}">${l>=MAX_ITEM_LVL?"МАКС":fmt(cost)+" Пси"}</span><button id="buy-${i.id}" class="btn-primary" ${l>=MAX_ITEM_LVL?"disabled":""} onclick="buyItem('${i.id}',${arrName})">${l>=MAX_ITEM_LVL?"МАКС":"Купить"}</button></div></div>`}).join("")+'</div>';
 }
 
 function refreshButtonsState(){
   const map={upgrades:UPGRADES,artifacts:ARTIFACTS,weapons:WEAPONS,armor:ARMOR};
   if(map[currentTab]){
-    map[currentTab].forEach(i=>{const b=document.getElementById("buy-"+i.id);if(b)b.disabled=state.psi<getItemCost(i,state.levels[i.id]||0)});
+    map[currentTab].forEach(i=>{const b=document.getElementById("buy-"+i.id),l=state.levels[i.id]||0;if(b)b.disabled=l>=MAX_ITEM_LVL||state.psi<getItemCost(i,l)});
   }else if(currentTab==="food"){
     FOOD.forEach(f=>{const b=document.getElementById("buy-"+f.id);if(b)b.disabled=state.psi<f.cost});
   }else if(currentTab==="prestige"){
@@ -613,8 +779,8 @@ function closeModal(id){document.getElementById(id).style.display="none"}
 function showToast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
 const STORAGE_KEYS=["monolith_clicker_v15","monolith_clicker_v13","monolith_clicker_v12","monolith_clicker_v11","monolith_clicker_v10","monolith_clicker_v9","monolith_clicker_v8","monolith_clicker_v7","monolith_clicker_v6","monolith_clicker_v5","monolith_clicker_v4","monolith_clicker_v3","monolith_clicker_save","monolithClickerSave"];
-function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.unlockedSecrets=state.unlockedSecrets.filter(l=>l.indexOf("Бутерброд Меченого")>=0);state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
-function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V22.1!")}break}}catch(e){}}}}
+function migrateAndApply(raw){if(!raw||typeof raw!=="object")return false;state=Object.assign(defaultState(),raw);state.version=14;if(!isFinite(state.psi))state.psi=1e100;if(!isFinite(state.cycleEarned)||(state.cycleEarned<0&&!state.psiNegative))state.cycleEarned=state.psi;state.levels=state.levels||{};state.perks=state.perks||{};state.achievements=state.achievements||{};state.unlockedSecrets=state.unlockedSecrets||[];state.unlockedSecrets=state.unlockedSecrets.filter(l=>l.indexOf("Бутерброд Меченого")>=0);state.collections=state.collections||{};state.alliances=state.alliances||{};state.raidCd=state.raidCd||0;state.raidDepth=state.raidDepth||0;state.raidRuns=state.raidRuns||0;state.cards=state.cards||{};state.cardMults=state.cardMults||{};state.cardDeck=state.cardDeck||[];state.equippedMults=state.equippedMults||[];state.cardWins=state.cardWins||0;delete state.alliances.monolith;let _mAbsorb=0;["m1","m2","m3","m4"].forEach(k=>{if(state.collections[k]){delete state.collections[k];_mAbsorb+=2500}});if(_mAbsorb>0){state.psi+=_mAbsorb;state.cycleEarned=(state.cycleEarned||0)+_mAbsorb;setTimeout(()=>showToast("🔮 Реликвии Монолита поглощены Саркофагом: +"+fmt(_mAbsorb)+" Пси"),600)}return true}
+function loadGame(){for(const k of STORAGE_KEYS){const s=safeLS("g",k);if(s){try{if(migrateAndApply(JSON.parse(s))){if(k!=="monolith_clicker_v15"){manualSave();showToast("Прогресс перенесён в V28.1!")}break}}catch(e){}}}}
 function manualSave(){safeLS("s","monolith_clicker_v15",JSON.stringify(state));document.getElementById("save-status").textContent="Сохранено в "+new Date().toLocaleTimeString("ru-RU")}
 function exportSaveFile(){manualSave();const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="monolith_clicker_v15_save.json";a.click();URL.revokeObjectURL(u);showToast("Файл сохранения выгружен!")}
 function importSaveFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{if(migrateAndApply(JSON.parse(ev.target.result))){manualSave();checkAchievements();renderTab();updateUI();closeModal("save-modal");showToast("Сохранение загружено!")}}catch(err){showToast("❌ Ошибка файла!")}};r.readAsText(f)}
@@ -635,7 +801,7 @@ setInterval(()=>{
   }
 },33);
 
-setInterval(()=>{const dt=.1,{cps}=getStats();if(cps>0)safeAddPsi(cps*dt);activeBuffs.forEach(b=>b.remaining-=dt);activeBuffs=activeBuffs.filter(b=>b.remaining>0);if(antennaPulseTimer>0)antennaPulseTimer=Math.max(0,antennaPulseTimer-dt);if(state.antennaCooldown>0)state.antennaCooldown=Math.max(0,state.antennaCooldown-dt);if(state.raidCd>0)state.raidCd=Math.max(0,state.raidCd-dt);checkAchievements();updateUI()},100);
+setInterval(()=>{const dt=.1,{cps}=getStats();if(cps>0)safeAddPsi(cps*dt);activeBuffs.forEach(b=>b.remaining-=dt);activeBuffs=activeBuffs.filter(b=>b.remaining>0);if(antennaPulseTimer>0)antennaPulseTimer=Math.max(0,antennaPulseTimer-dt);if(state.antennaCooldown>0)state.antennaCooldown=Math.max(0,state.antennaCooldown-dt);if(state.raidCd>0)state.raidCd=Math.max(0,state.raidCd-dt);checkAchievements();refreshFighterLook();updateUI()},100);
 setInterval(()=>manualSave(),10000);
 setInterval(()=>{if(Math.random()<.45)spawnPsiSurge()},35000);
 
@@ -794,6 +960,85 @@ function dfDraw(){
 }
 
 try{loadGame()}catch(e){window.onerror("loadGame: "+(e&&e.message||e),"",0,0)}try{renderTab()}catch(e){window.onerror("renderTab: "+(e&&e.message||e),"",0,0)}try{updateUI()}catch(e){window.onerror("updateUI: "+(e&&e.message||e),"",0,0)}
+
+// ================== КАРТЫ МОНОЛИТА (V26.2) ==================
+const CARD_RANKS=[{id:"nov",name:"Новичок",pow:10,col:"#94a3b8"},{id:"uch",name:"Учёный",pow:25,col:"#38bdf8"},{id:"mas",name:"Мастер",pow:60,col:"#a855f7"},{id:"vet",name:"Ветеран",pow:150,col:"#facc15"}];
+const CARD_MULTS=[{id:"cm1",name:"Медуза",e:"🪼",mult:1.08,r:0},{id:"cm2",name:"Каменный цветок",e:"🌸",mult:1.15,r:1},{id:"cm3",name:"Вспышка",e:"✨",mult:1.25,r:1},{id:"cm4",name:"Лунный свет",e:"🌙",mult:1.4,r:2},{id:"cm5",name:"Душа",e:"💙",mult:1.55,r:2},{id:"cm6",name:"Золотая рыбка",e:"🐠",mult:1.7,r:2},{id:"cm7",name:"Компас",e:"🧭",mult:1.85,r:3},{id:"cm8",name:"Сердце Оазиса",e:"🫀",mult:2.1,r:3}];
+const CARDS_ALL=[];COLLECTION_FACTIONS.forEach(f=>CARD_RANKS.forEach(r=>CARDS_ALL.push({id:"c_"+f.id+"_"+r.id,f:f.id,r:r.id})));
+let duelLast="";
+function cardName(f,r){const fa=COLLECTION_FACTIONS.find(x=>x.id===f);return (fa?fa.name:"?")+" — "+CARD_RANKS.find(x=>x.id===r).name}
+function cardPow(f,r){const fa=COLLECTION_FACTIONS.find(x=>x.id===f);const ally=fa?(state.alliances[fa.id]||0):0;const got=fa?COLLECTIBLES.filter(it=>it.f===fa.id&&state.collections[it.id]).length:0;return Math.round(CARD_RANKS.find(x=>x.id===r).pow*(1+ally*0.12)*(1+got*0.1))}
+function tryDropCard(facId){state.cards=state.cards||{};const f=facId||COLLECTION_FACTIONS[Math.floor(Math.random()*COLLECTION_FACTIONS.length)].id;const r=CARD_RANKS[rollRarity()].id;const id="c_"+f+"_"+r;state.cards[id]=(state.cards[id]||0)+1;showToast("🃏 Новая карта: "+cardName(f,r)+"!");if(currentTab==="cards")renderTab()}
+function buyCardPack(){if((state.shards||0)<30){showToast("❌ Нужно 30 💎 осколков");return}state.shards-=30;tryDropCard();renderTab();updateUI()}
+function toggleDeckCard(id){state.cardDeck=state.cardDeck||[];const i=state.cardDeck.indexOf(id);if(i>=0)state.cardDeck.splice(i,1);else{if(state.cardDeck.length>=4){showToast("В колоде уже 4 карты");return}if(state.cards[id])state.cardDeck.push(id)}renderTab()}
+function toggleMult(id){state.equippedMults=state.equippedMults||[];const i=state.equippedMults.indexOf(id);if(i>=0)state.equippedMults.splice(i,1);else{if(state.equippedMults.length>=3){showToast("Максимум 3 карты-умножителя");return}if(state.cardMults[id])state.equippedMults.push(id)}renderTab()}
+function deckPower(){let p=0;(state.cardDeck||[]).forEach(id=>{const m=id.match(/^c_(\w+)_(\w+)$/);if(m&&state.cards[id])p+=cardPow(m[1],m[2])});(state.equippedMults||[]).forEach(m=>{const mc=CARD_MULTS.find(x=>x.id===m);if(mc)p*=mc.mult});return Math.round(p)}
+function duelOpp(){return Math.round(35+18*Math.pow(1.3,state.cardWins||0)+(state.raidDepth||0)*25)}
+function genEnemyDeck(){const opp=duelOpp();const fr=COLLECTION_FACTIONS.map(x=>x.id);const d=state.enemyDeck=[];let cur=0;for(let i=0;i<4;i++){const left=opp-cur;const rest=3-i;const target=rest>0?Math.max(10,Math.round(left/(1+rest*(0.8+Math.random()*0.5)))):Math.max(10,left);let best=CARD_RANKS[0],bd=1e9;CARD_RANKS.forEach(r=>{const dv=Math.abs(r.pow-target);if(dv<bd){bd=dv;best=r}});d.push({f:fr[Math.floor(Math.random()*fr.length)],r:best.id});cur+=best.pow}if(!state.enemyMults)state.enemyMults=[];state.enemyDeckGen=(state.enemyDeckGen||0)+1}
+function genWeakEnemyDeck(){const fr=COLLECTION_FACTIONS.map(x=>x.id);const d=state.enemyDeck=[];for(let i=0;i<4;i++){const r=Math.random()<.7?CARD_RANKS[0]:CARD_RANKS[1];d.push({f:fr[Math.floor(Math.random()*fr.length)],r:r.id})}state.enemyMults=[];state.enemyWeakened=true;state.enemyDeckGen=(state.enemyDeckGen||0)+1}
+function enemyPower(){let base=0;(state.enemyDeck||[]).forEach(c=>{base+=cardPow(c.f,c.r)});(state.enemyMults||[]).forEach(m=>{const mc=CARD_MULTS.find(x=>x.id===m);if(mc)base*=mc.mult});base=Math.max(1,base);if(state.enemyWeakened)return Math.round(base);const opp=duelOpp();return Math.round(base*Math.max(1,opp/base))}function enemyZoneMult(){if(state.enemyWeakened)return 1;let base=0;(state.enemyDeck||[]).forEach(c=>{base+=cardPow(c.f,c.r)});(state.enemyMults||[]).forEach(m=>{const mc=CARD_MULTS.find(x=>x.id===m);if(mc)base*=mc.mult});base=Math.max(1,base);return Math.max(1,duelOpp()/base)}
+function duelCards(){if(!(state.cardDeck||[]).length){showToast("❌ Собери колоду — выбери хотя бы одну карту");return}const my=deckPower();if(!state.enemyDeck||state.enemyDeck.length!==4)genEnemyDeck();const opp=enemyPower();const win=Math.random()<my/(my+opp*0.9);const el=document.getElementById("duel-result");const pair="⚔️ "+my+" против "+opp;
+ if(win){state.enemyWeakened=false;state.cardWins=(state.cardWins||0)+1;const rew=Math.max(500,my*12);safeAddPsi(rew);let extra="";if(Math.random()<.25){tryDropCard();extra=" И трофей — 🎴 карта!"}duelLast="🏆 ПОБЕДА! "+pair+". Добыча: "+fmt(rew)+" Пси."+extra;showToast("🏆 Дуэль выиграна: +"+fmt(rew)+" Пси");if(Math.random()<.4&&(state.enemyMults||[]).length<3){const em=CARD_MULTS[Math.floor(Math.random()*CARD_MULTS.length)];state.enemyMults.push(em.id);duelLast+=" 😈 Соперник нашёл артефакт: "+em.e+" "+em.name+" ×"+em.mult+"!"}}
+ else{state.cardWins=0;state.enemyWeakened=true;duelLast="💀 ПРОИГРЫШ. "+pair+". Соперник был сильнее — прокачай колоду! 🔄 Соперник разобрал колоду и собрал новую из слабых карт!";showToast("💀 Дуэль проиграна. Колода соперника ослаблена!")}
+ if(el)el.innerHTML=duelLast;if(state.enemyWeakened)genWeakEnemyDeck();else genEnemyDeck();if(currentTab==="cards")renderTab()}
+function renderCardsTab(){
+ if(!state.enemyDeck||state.enemyDeck.length!==4)genEnemyDeck();
+ const c=document.getElementById("tab-content");
+ const pw=deckPower();const owned=Object.keys(state.cards||{}).filter(k=>state.cards[k]>0).length+Object.keys(state.cardMults||{}).filter(k=>state.cardMults[k]).length;const total=CARDS_ALL.length+CARD_MULTS.length;
+ let h=`<div class="det-box"><h3 style="color:#e8b13a">🃏 КАРТЫ МОНОЛИТА</h3><p style="font-size:.82rem;color:var(--muted)">Теперь 7 группировок × 4 ранга — включая сам Монолит! Карты выпадают вместе с коллекционными вещами (шанс 50%), из рейдов и из бустеров за 💎 осколки. Собери колоду до 4 карт, усили её картами-артефактами и выходи на дуэль! Карты группировки сильнее от уровня союза и найденных вещей.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+ <div style="flex:1;min-width:88px;background:rgba(0,0,0,.3);border-radius:8px;padding:8px;text-align:center"><div style="font-size:.72rem;color:var(--muted)">Сила колоды</div><div style="font-weight:700;color:#38bdf8;font-size:1.05rem">${pw}</div></div>
+ <div style="flex:1;min-width:88px;background:rgba(0,0,0,.3);border-radius:8px;padding:8px;text-align:center"><div style="font-size:.72rem;color:var(--muted)">Победы в дуэлях</div><div style="font-weight:700;color:#10b981;font-size:1.05rem">${state.cardWins||0}</div></div>
+ <div style="flex:1;min-width:88px;background:rgba(0,0,0,.3);border-radius:8px;padding:8px;text-align:center"><div style="font-size:.72rem;color:var(--muted)">Карт собрано</div><div style="font-weight:700;color:#facc15;font-size:1.05rem">${owned}/${total}</div></div>
+ </div></div>`;
+ h+=`<div class="det-box"><h3 style="color:#38bdf8">⚔️ ДУЭЛЬ КАРТ</h3><p style="font-size:.8rem;color:var(--muted)">Соперник собирает колоду из 4 карт и артефактов. Каждая твоя победа делает его сильнее — как в настоящей Зоне.</p><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">`;
+ for(let i=0;i<4;i++){const id=(state.cardDeck||[])[i];if(id){const m=id.match(/^c_(\w+)_(\w+)$/);const r=CARD_RANKS.find(x=>x.id===m[2]);h+=`<div class="pcard sel" style="border-color:${r.col}" onclick="toggleDeckCard('${id}')"><div style="font-weight:700;font-size:.78rem">${cardName(m[1],m[2]).split(" — ")[0]}</div><div style="font-size:.7rem;color:${r.col}">${r.name}</div><div style="font-size:.75rem;color:#e2e8f0">⚡${cardPow(m[1],m[2])}</div></div>`}else h+=`<div class="card-slot">Слот ${i+1}</div>`}
+ h+=`</div><div class="det-box" style="margin-top:10px;border-color:#f87171"><h3 style="color:#f87171">😵 КОЛОДА СОПЕРНИКА</h3>${state.enemyWeakened?`<div style="margin-top:6px;font-size:.78rem;color:#4ade80">🔄 Соперник ослаблен после твоего поражения — его колода собрана из слабых карт, артефактов нет. Победа вернёт ему обычную силу!</div>`:""}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${(state.enemyDeck||[]).map(c=>{const rk=CARD_RANKS.find(x=>x.id===c.r);return `<div style="background:rgba(0,0,0,.35);border:1px solid ${rk.col};border-radius:8px;padding:6px 8px;min-width:96px;text-align:center"><div style="font-size:.68rem;color:var(--muted)">${cardName(c.f,c.r)}</div><div style="font-weight:700;color:${rk.col};font-size:.95rem">⚡${cardPow(c.f,c.r)}</div></div>`}).join("")}</div>${(state.enemyMults||[]).length?`<div style="margin-top:6px;font-size:.76rem;color:#e2e8f0">😈 Артефакты соперника: `+state.enemyMults.map(m=>{const mc=CARD_MULTS.find(x=>x.id===m);return mc?mc.e+" "+mc.name+" ×"+mc.mult:""}).filter(Boolean).join(", ")+`</div>`:""}<div style="margin-top:6px;font-size:.8rem;color:var(--muted)">Итоговая сила: <b style="color:#f87171">⚡${enemyPower()}</b>. ${enemyZoneMult()>1.05?`<span style="color:#f87171">😈 Зона усиливает соперника: ×${enemyZoneMult().toFixed(2)}</span> `:""}После каждой дуэли соперник собирает новую колоду!</div></div><button id="duel-btn" class="btn-primary" onclick="duelCards()" ${(state.cardDeck||[]).length?"":"disabled style='opacity:.5'"}>🃏 В ДУЭЛЬ!</button><div id="duel-result" style="margin-top:8px;font-size:.85rem;min-height:1.2em">${duelLast}</div></div>`;
+ h+=`<div class="det-box"><h3 style="color:#e8b13a">🎴 БУСТЕР КАРТ</h3><p style="font-size:.82rem;color:var(--muted)">Открой случайную карту за 30 💎 осколков. Чем реже ранг — тем сильнее карта. Осколки даёт рейд X-16.</p><button id="pack-btn" class="btn-primary" onclick="buyCardPack()">Открыть бустер (30 💎)</button></div>`;
+ h+=`<div class="det-box"><h3 style="color:#a855f7">✨ КАРТЫ-УМНОЖИТЕЛИ (АРТЕФАКТЫ)</h3><p style="font-size:.82rem;color:var(--muted)">Особые карты на основе артефактов Зоны. Нажми на найденную, чтобы экипировать (до 3 штук) — их множители перемножаются с силой колоды.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">`;
+ CARD_MULTS.forEach(mc=>{const got=!!state.cardMults[mc.id];const sel=(state.equippedMults||[]).includes(mc.id);const ri=RARITY_INFO[mc.r];
+  h+=`<div class="pcard ${got?"":"unowned"} ${sel?"sel":""}" style="border-color:${ri.color}" ${got?`onclick="toggleMult('${mc.id}')"`:""}><div style="font-size:1.1rem">${mc.e}</div><div style="font-weight:700;font-size:.72rem">${mc.name}</div><div style="font-size:.7rem;color:${ri.color}">×${mc.mult.toFixed(2)}</div><div style="font-size:.6rem;color:var(--muted)">${ri.name}</div></div>`});
+ h+=`</div></div>`;
+ h+=`<div class="det-box"><h3 style="color:#e8b13a">🗂 АЛЬБОМ КАРТ</h3><p style="font-size:.82rem;color:var(--muted)">6 группировок × 4 ранга: Новичок, Учёный, Мастер, Ветеран. Нажми на карту, чтобы добавить или убрать её из колоды.</p>`;
+ COLLECTION_FACTIONS.forEach(f=>{
+  const got=COLLECTIBLES.filter(it=>it.f===f.id&&state.collections[it.id]).length;
+  h+=`<div style="margin-top:10px"><div style="font-weight:700;font-size:.85rem">${f.icon} ${f.name} <span style="color:var(--muted);font-weight:400">(вещей: ${got}/4, союз: ${state.alliances[f.id]||0})</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">`;
+  CARD_RANKS.forEach(r=>{const id="c_"+f.id+"_"+r.id;const cnt=state.cards[id]||0;
+   h+=`<div class="pcard ${cnt?"":"unowned"} ${(state.cardDeck||[]).includes(id)?"sel":""}" style="border-color:${r.col}" ${cnt?`onclick="toggleDeckCard('${id}')"`:""}>${cnt?`<div style="font-size:.62rem;color:var(--muted)">×${cnt}</div>`:""}<div style="font-weight:700;font-size:.78rem">${r.name}</div><div style="font-size:.7rem;color:${r.col}">⚡${cardPow(f.id,r.id)}</div></div>`});
+  h+=`</div></div>`});
+ h+=`</div>`;
+ c.innerHTML=h;
+}
+
+/* === V28.1: переводчик удалён — игра полностью на русском === */
+/* === Клавиатура: Пробел/Enter — клик, 1–9/0 и Q,E,R,T,Y,U,I — вкладки, [ ] — листать === */
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const tag=(e.target&&e.target.tagName?e.target.tagName:"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select")return;
+  const tabs=Array.from(document.querySelectorAll(".tab-btn"));
+  const idx=tabs.findIndex(t=>t.classList.contains("active"));
+  if(e.code==="Space"||e.code==="Enter"){
+    e.preventDefault();
+    const f=document.getElementById("monolith-fighter");if(!f)return;
+    const r=f.getBoundingClientRect();
+    f.dispatchEvent(new MouseEvent("click",{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+    return;
+  }
+  if(/^[0-9]$/.test(e.key)){
+    const i=e.key==="0"?9:(parseInt(e.key,10)-1);
+    if(tabs[i]){e.preventDefault();tabs[i].click()}
+    return;
+  }
+  const letTab={KeyQ:10,KeyE:11,KeyR:12,KeyT:13,KeyY:14,KeyU:15,KeyI:16};
+  if(letTab[e.code]!==undefined){
+    const i=letTab[e.code];
+    if(tabs[i]){e.preventDefault();tabs[i].click()}
+    return;
+  }
+  if(e.code==="BracketRight"){e.preventDefault();if(tabs[idx+1])tabs[idx+1].click();return}
+  if(e.code==="BracketLeft"){e.preventDefault();if(tabs[idx-1])tabs[idx-1].click();return}
+});
 </script>
 </body>
 </html>
